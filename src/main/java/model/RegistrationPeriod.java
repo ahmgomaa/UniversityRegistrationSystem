@@ -27,9 +27,11 @@ public class RegistrationPeriod {
     }
 
     public boolean isOpen(LocalDate today) {
+        if (today == null) {
+            throw new IllegalArgumentException("Date must not be null");
+        }
         return !today.isBefore(startDate) && !today.isAfter(endDate);
     }
-
     @Override
     public String toString() {
         return "Registration: " + startDate + " to " + endDate;
