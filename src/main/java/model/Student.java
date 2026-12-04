@@ -2,6 +2,7 @@ package model;
 
 import model.enums.AcademicStatus;
 import model.enums.StaffRole;
+import model.exceptions.UnauthorizedActionException;
 
 public class Student extends User {
 
@@ -16,8 +17,8 @@ public class Student extends User {
                    String studentNumber, int admissionYear, AcademicStatus academicStatus,
                    Program program, AcademicStaff advisor) {
         super(userId, name, phoneNumber, password);
-        checkStudentId(userId);
-        this.studentNumber = studentNumber;
+        validateStudentData(studentNumber, admissionYear, academicStatus, program);
+        this.studentNumber = studentNumber.trim();
         this.admissionYear = admissionYear;
         this.academicStatus = academicStatus;
         this.program = program;
@@ -29,8 +30,8 @@ public class Student extends User {
                    String studentNumber, int admissionYear, AcademicStatus academicStatus,
                    Program program, AcademicStaff advisor) {
         super(userId, name, phoneNumber, passwordHash);
-        checkStudentId(userId);
-        this.studentNumber = studentNumber;
+        validateStudentData(studentNumber, admissionYear, academicStatus, program);
+        this.studentNumber = studentNumber.trim();
         this.admissionYear = admissionYear;
         this.academicStatus = academicStatus;
         this.program = program;
@@ -38,9 +39,22 @@ public class Student extends User {
         this.academicRecord = new AcademicRecord();
     }
 
-    private static void checkStudentId(String id) {
-        if (!id.startsWith("CS-")) {
-            throw new IllegalArgumentException("Student id must look like CS-1234");
+    private  void validateStudentData(String studentNumber, int admissionYear,
+                                      AcademicStatus academicStatus, Program program) {
+        if (!getUserId().matches("CS-\\d{4}")) {
+            throw new IllegalArgumentException("Student ID must look like CS-1234");
+        }
+        if (studentNumber == null || studentNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Student number must not be empty");
+        }
+        if (admissionYear < 1900 || admissionYear > 2100) {
+            throw new IllegalArgumentException("Admission year must be a valid year");
+        }
+        if (academicStatus == null) {
+            throw new IllegalArgumentException("Academic status must not be null");
+        }
+        if (program == null) {
+            throw new IllegalArgumentException("Program must not be null");
         }
     }
 
@@ -75,6 +89,7 @@ public class Student extends User {
         return academicRecord;
     }
 
+
     public void assignAdvisor(AcademicStaff staff) {
         if (staff == null) {
             throw new IllegalArgumentException("Advisor must not be null");
@@ -82,13 +97,15 @@ public class Student extends User {
         this.advisor = checkAdvisor(staff);
     }
 
-    public void updateAcademicStatus(AcademicStaff registrar, AcademicStatus status) {
+
+    public void updateAcademicStatus(AcademicStaff registrar, AcademicStatus status) throws UnauthorizedActionException {
         if (registrar == null || !registrar.hasRole(StaffRole.REGISTRAR)) {
-            throw new IllegalArgumentException("Only a REGISTRAR can change academic status");
+            throw new UnauthorizedActionException("Only a REGISTRAR can change academic status");
         }
         applyStanding(status);
     }
 
+    //SET academicStatus for student
     public void applyStanding(AcademicStatus status) {
         if (status == null) {
             throw new IllegalArgumentException("Status must not be null");
