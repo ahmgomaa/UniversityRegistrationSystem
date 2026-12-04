@@ -7,25 +7,24 @@ public class Instructor extends User {
     public Instructor(String userId, String name, String phoneNumber, String password,
                       Department department) {
         super(userId, name, phoneNumber, password);
-        if (!userId.startsWith("IN-")) {
-            throw new IllegalArgumentException("Instructor id must look like IN-101");
-        }
-        if (department == null) {
-            throw new IllegalArgumentException("Department must not be null");
-        }
+        validate(department);
         this.department = department;
     }
 
     public Instructor(String userId, String name, String phoneNumber, User.HashedPassword passwordHash,
                       Department department) {
         super(userId, name, phoneNumber, passwordHash);
-        if (!userId.startsWith("IN-")) {
-            throw new IllegalArgumentException("Instructor id must look like IN-101");
+        validate(department);
+        this.department = department;
+    }
+
+    private void validate(Department department) {
+        if (!getUserId().matches("IN-\\d{3}")) {
+            throw new IllegalArgumentException("Instructor ID must look like IN-101 (IN- followed by exactly 3 digits)");
         }
         if (department == null) {
             throw new IllegalArgumentException("Department must not be null");
         }
-        this.department = department;
     }
 
     public Department getDepartment() {
