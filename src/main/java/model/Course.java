@@ -7,7 +7,7 @@ public class Course {
     private final String courseCode;
     private final String courseName;
     private final int creditHours;
-    private final ArrayList<Course> prerequisites;
+    private final ArrayList<Course> prerequisites; //??
     private final Department department;
 
     public Course(String courseCode, String courseName, int creditHours,
@@ -70,11 +70,6 @@ public class Course {
             return this.courseCode.equals(other.courseCode);
         }
         return false;
-    }
-
-    @Override
-    public int hashCode() {
-        return courseCode.hashCode();
     }
 
     @Override
