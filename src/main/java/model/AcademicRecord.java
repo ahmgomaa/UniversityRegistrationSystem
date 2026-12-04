@@ -1,6 +1,7 @@
 package model;
 
 import model.enums.EnrollmentStatus;
+import model.exceptions.InvalidEnrollmentException;
 
 import java.util.ArrayList;
 
@@ -12,9 +13,12 @@ public class AcademicRecord {
         this.enrollments = new ArrayList<Enrollment>();
     }
 
-    public void addEnrollment(Enrollment e) {
-        if (e == null || contains(e)) {
+    public void addEnrollment(Enrollment e) throws InvalidEnrollmentException{
+        if (e == null) {
             throw new IllegalArgumentException("Enrollment is null or already stored");
+        }
+        if (contains(e)) {
+            throw new InvalidEnrollmentException("Enrollment is null or already stored");
         }
         enrollments.add(e);
     }
@@ -29,7 +33,7 @@ public class AcademicRecord {
     }
 
     public ArrayList<Enrollment> getEnrollments() {
-        return enrollments;
+        return new ArrayList<>(enrollments);
     }
 
     public ArrayList<Enrollment> getEnrollmentsInSemester(Semester semester) {
