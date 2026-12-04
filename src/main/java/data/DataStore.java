@@ -18,6 +18,7 @@ import model.enums.Term;
 import model.User;
 import model.enums.AcademicStatus;
 import model.enums.EnrollmentStatus;
+import model.exceptions.InvalidEnrollmentException;
 import port.StudentRepository;
 
 import java.sql.Connection;
@@ -260,7 +261,12 @@ public class DataStore implements StudentRepository {
                 Date withdrawnOn = rs.getDate("withdrawn_on");
                 enrollment.restoreState(status, grade,
                         withdrawnOn == null ? null : withdrawnOn.toLocalDate());
+                try {
+
                 student.getAcademicRecord().addEnrollment(enrollment);
+                } catch (InvalidEnrollmentException e) {
+                    throw new RuntimeException(e);
+                }
             }
         }
     }
