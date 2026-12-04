@@ -33,9 +33,13 @@ public class CourseSection {
         this.semester = semester;
         this.sectionNo = sectionNo.trim();
         this.capacity = capacity;
-        this.meetings = new ArrayList<MeetingTime>();
+
+        this.meetings = new ArrayList<>();
         if (meetings != null) {
             for (MeetingTime m : meetings) {
+                if (m == null) {
+                    throw new IllegalArgumentException("Meeting time must not be null");
+                }
                 this.meetings.add(m);
             }
         }
@@ -66,10 +70,14 @@ public class CourseSection {
     }
 
     public ArrayList<MeetingTime> getMeetings() {
-        return meetings;
+        return new ArrayList<>(meetings);
     }
 
     public boolean conflictsWith(CourseSection otherSection) {
+        if (otherSection == null) {
+            throw new IllegalArgumentException("Section cannot be null");
+        }
+
         if (!semester.equals(otherSection.semester)) {
             return false;
         }
@@ -84,8 +92,15 @@ public class CourseSection {
     }
 
     public boolean hasSeat(int enrolledCount) {
+        if (enrolledCount < 0) {
+            throw new IllegalArgumentException("Enrolled count cannot be negative");
+        }
+
         return enrolledCount < capacity;
     }
+
+
+
 
     @Override
     public boolean equals(Object obj) {
@@ -97,11 +112,6 @@ public class CourseSection {
             return this.sectionId.equals(other.sectionId);
         }
         return false;
-    }
-
-    @Override
-    public int hashCode() {
-        return sectionId.hashCode();
     }
 
     @Override
