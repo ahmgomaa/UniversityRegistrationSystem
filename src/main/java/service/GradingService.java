@@ -9,6 +9,7 @@ import model.Program;
 import model.Student;
 import model.enums.AcademicStatus;
 import model.enums.StaffRole;
+import model.exceptions.InvalidEnrollmentException;
 import port.NotificationService;
 import port.StudentRepository;
 
@@ -52,8 +53,12 @@ public class GradingService {
         if (!student.getAcademicRecord().contains(enrollment)) {
             throw new IllegalArgumentException("Enrollment does not belong to this student");
         }
+                    try {
 
-        enrollment.complete(new Grade(score));
+                            enrollment.complete(new Grade(score));
+                    } catch (InvalidEnrollmentException e) {
+                        throw new RuntimeException(e);
+                    }
         studentRepository.save(student);
         notificationService.notify(student,
                 "Grade recorded for "
