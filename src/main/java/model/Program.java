@@ -22,12 +22,33 @@ public class Program {
                    ArrayList<Course> requiredCourses, ArrayList<Course> electiveCourses,
                    int electiveCredits, int maxCreditsPerSemester,
                    int probationMaxCredits, double probationCGPA, int numberOfLevels) {
+        if (programId <= 0) {
+            throw new IllegalArgumentException("Program ID must be positive");
+        }
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Program name must not be empty");
         }
         if (department == null) {
             throw new IllegalArgumentException("Department must not be null");
         }
+
+        if (totalCreditsRequired <= 0) {
+            throw new IllegalArgumentException("Total credits required must be positive");
+        }
+        if (minimumCGPA < 0.0 || minimumCGPA > 4.0 || probationCGPA < 0.0 || probationCGPA > 4.0) {
+            throw new IllegalArgumentException("CGPA thresholds must be between 0.0 and 4.0");
+        }
+        if (electiveCredits < 0 || electiveCredits > totalCreditsRequired) {
+            throw new IllegalArgumentException("Elective credits must be between 0 and totalCreditsRequired");
+        }
+        if (probationMaxCredits <= 0 || probationMaxCredits > maxCreditsPerSemester) {
+            throw new IllegalArgumentException("Invalid semester credit limits");
+        }
+        if (numberOfLevels <= 0) {
+            throw new IllegalArgumentException("Number of levels must be positive");
+        }
+
+
         this.programId = programId;
         this.name = name.trim();
         this.department = department;
@@ -73,11 +94,11 @@ public class Program {
     }
 
     public ArrayList<Course> getRequiredCourses() {
-        return requiredCourses;
+        return new ArrayList<>(requiredCourses);
     }
 
     public ArrayList<Course> getElectiveCourses() {
-        return electiveCourses;
+        return new ArrayList<>(electiveCourses);
     }
 
     public int getElectiveCredits() {
@@ -109,6 +130,9 @@ public class Program {
     }
 
     public int levelFor(int earnedCredits) {
+        if (earnedCredits < 0) {
+            throw new IllegalArgumentException("Earned credits cannot be negative");
+        }
         if (numberOfLevels <= 1) {
             return 1;
         }
@@ -134,11 +158,6 @@ public class Program {
                     && this.department.equals(other.department);
         }
         return false;
-    }
-
-    @Override
-    public int hashCode() {
-        return name.hashCode() + department.hashCode();
     }
 
     @Override
