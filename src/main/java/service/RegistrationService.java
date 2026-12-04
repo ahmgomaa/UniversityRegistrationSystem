@@ -9,6 +9,7 @@ import model.Semester;
 import model.Student;
 import model.enums.AcademicStatus;
 import model.enums.EnrollmentStatus;
+import model.exceptions.InvalidEnrollmentException;
 import port.NotificationService;
 import port.StudentRepository;
 
@@ -81,7 +82,11 @@ public class RegistrationService {
         }
 
         Enrollment enrollment = new Enrollment(section, today);
+        try {
         record.addEnrollment(enrollment);
+        } catch (InvalidEnrollmentException e) {
+            throw new RuntimeException(e);
+        }
         studentRepository.save(student);
         notificationService.notify(student,
                 "Registered for " + section.getCourse().getCourseCode()
@@ -108,8 +113,11 @@ public class RegistrationService {
         if (!errors.isEmpty()) {
             throw new RegistrationException(errors);
         }
-
-        enrollment.withdraw(today);
+        try {
+                enrollment.withdraw(today);
+        } catch (InvalidEnrollmentException e) {
+            throw new RuntimeException(e);
+        }
         studentRepository.save(student);
         notificationService.notify(student,
                 "Withdrawn from " + enrollment.getCourseSection().getCourse().getCourseCode());
