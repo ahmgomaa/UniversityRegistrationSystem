@@ -24,6 +24,15 @@ public class Semester implements Comparable<Semester> {
                 || withdrawalDeadline == null || registrationPeriod == null) {
             throw new IllegalArgumentException("All semester data is required");
         }
+        if (year < 1900 || year > 2100) {
+            throw new IllegalArgumentException("Semester year must be valid");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Semester start date must not be after end date");
+        }
+        if (withdrawalDeadline.isBefore(startDate) || withdrawalDeadline.isAfter(endDate)) {
+            throw new IllegalArgumentException("Withdrawal deadline must be within semester dates");
+        }
         this.semesterId = semesterId.trim();
         this.term = term;
         this.year = year;
@@ -62,19 +71,25 @@ public class Semester implements Comparable<Semester> {
     }
 
     public boolean isWithdrawalAllowed(LocalDate date) {
+        if (date == null) {
+            throw new IllegalArgumentException("Date must not be null");
+        }
         return !date.isBefore(startDate) && !date.isAfter(withdrawalDeadline);
     }
 
     public boolean contains(LocalDate date) {
+        if (date == null) {
+            throw new IllegalArgumentException("Date must not be null");
+        }
         return !date.isBefore(startDate) && !date.isAfter(endDate);
     }
 
     @Override
     public int compareTo(Semester other) {
         if (this.year != other.year) {
-            return this.year - other.year;
+            return Integer.compare(this.year, other.year);
         }
-        return this.term.ordinal() - other.term.ordinal();
+        return Integer.compare(this.term.ordinal(), other.term.ordinal());
     }
 
     @Override
@@ -88,12 +103,6 @@ public class Semester implements Comparable<Semester> {
         }
         return false;
     }
-
-    @Override
-    public int hashCode() {
-        return semesterId.hashCode();
-    }
-
     @Override
     public String toString() {
         return term + "-" + year;
