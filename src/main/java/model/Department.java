@@ -6,6 +6,7 @@ public class Department {
     private final String name;
 
     public Department(String code, String name) {
+        //note Objects.requireNonNull(code, "Department code cannot be null") === line 10 to line 12
         if (code == null || code.trim().isEmpty()) {
             throw new IllegalArgumentException("Department code must not be empty");
         }
@@ -34,11 +35,6 @@ public class Department {
             return this.code.equals(other.code);
         }
         return false;
-    }
-
-    @Override
-    public int hashCode() {
-        return code.hashCode();
     }
 
     @Override
