@@ -1,6 +1,7 @@
 package model;
 
 import model.enums.EnrollmentStatus;
+import model.exceptions.InvalidEnrollmentException;
 
 import java.time.LocalDate;
 
@@ -8,9 +9,9 @@ public class Enrollment {
 
     private final CourseSection courseSection;
     private final LocalDate enrolledOn;
+    private LocalDate withdrawnOn;
     private EnrollmentStatus status;
     private Grade grade;
-    private LocalDate withdrawnOn;
 
     public Enrollment(CourseSection courseSection, LocalDate enrolledOn) {
         if (courseSection == null || enrolledOn == null) {
@@ -21,9 +22,19 @@ public class Enrollment {
         this.status = EnrollmentStatus.ENROLLED;
     }
 
+    //in DataBase
     public void restoreState(EnrollmentStatus status, Grade grade, LocalDate withdrawnOn) {
         if (status == null) {
             throw new IllegalArgumentException("Status must not be null");
+        }
+        if (status == EnrollmentStatus.COMPLETED && (grade == null || withdrawnOn != null)) {
+            throw new IllegalArgumentException("Completed enrollment must have a grade and no withdrawal date");
+        }
+        if (status == EnrollmentStatus.WITHDRAWN && (withdrawnOn == null || withdrawnOn.isBefore(enrolledOn) || grade != null)) {
+            throw new IllegalArgumentException("Withdrawn enrollment must have a valid withdrawal date and no grade");
+        }
+        if (status == EnrollmentStatus.ENROLLED && (grade != null || withdrawnOn != null)) {
+            throw new IllegalArgumentException("Active enrollment cannot have a grade or withdrawal date");
         }
         this.status = status;
         this.grade = grade;
@@ -50,17 +61,26 @@ public class Enrollment {
         return withdrawnOn;
     }
 
-    public void withdraw(LocalDate date) {
+
+
+
+
+    public void withdraw(LocalDate date) throws InvalidEnrollmentException {
+        if (date == null) {
+            throw new IllegalArgumentException("Withdrawal date cannot be null");
+        }
+
         if (status != EnrollmentStatus.ENROLLED) {
-            throw new IllegalStateException("Only an active enrollment can be withdrawn, was " + status);
+            throw new InvalidEnrollmentException("Only an active enrollment can be withdrawn, was " + status);
         }
         this.status = EnrollmentStatus.WITHDRAWN;
         this.withdrawnOn = date;
     }
 
-    public void complete(Grade grade) {
+
+    public void complete(Grade grade) throws InvalidEnrollmentException {
         if (status != EnrollmentStatus.ENROLLED) {
-            throw new IllegalStateException("Only an active enrollment can be completed, was " + status);
+            throw new InvalidEnrollmentException("Only an active enrollment can be completed, was " + status);
         }
         if (grade == null) {
             throw new IllegalArgumentException("Grade must not be null");
@@ -87,8 +107,5 @@ public class Enrollment {
         return false;
     }
 
-    @Override
-    public int hashCode() {
-        return courseSection.hashCode();
-    }
+
 }
