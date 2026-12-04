@@ -4,7 +4,7 @@ import model.enums.LetterGrade;
 
 public class Grade {
 
-    public static final int PASS_MARK = 60;
+    public static final double PASS_MARK = 60.0;
 
     private final int score;
 
@@ -19,6 +19,8 @@ public class Grade {
         return score;
     }
 
+
+// LetterGrade.fromScore(score) -> score to (A,B+,B,C+,C,D+,D,F)
     public String getLetterGrade() {
         return LetterGrade.fromScore(score).display();
     }
@@ -29,7 +31,7 @@ public class Grade {
 
     public boolean isPassed() {
         return score >= PASS_MARK;
-    }
+    }   // score >= 60
 
     @Override
     public String toString() {
