@@ -4,6 +4,11 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 
 public class MeetingTime {
+// (DayOfWeek,LocalTime) are design time and Immutable Object.DayOfWeek is an Enum Object==>(فيه ايام الاسبوع من الاخر )
+    // LocalTime startTime=LocalTime.of(12,30) ==>12:30 AM
+    // LocalTime endtTime=LocalTime.parse("12:30") ==>12:30 AM
+    //important method ==>(1.isBefore() ,2.isAfter())
+
 
     private final DayOfWeek day;
     private final LocalTime startTime;
@@ -26,6 +31,15 @@ public class MeetingTime {
         this.room = room.trim();
     }
 
+    public boolean conflictsWith(MeetingTime other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Meeting time cannot be null");
+        }
+        return day == other.day
+                && startTime.isBefore(other.endTime)
+                && other.startTime.isBefore(endTime);
+    }
+
     public DayOfWeek getDay() {
         return day;
     }
@@ -42,12 +56,20 @@ public class MeetingTime {
         return room;
     }
 
-    public boolean conflictsWith(MeetingTime other) {
-        return day == other.day
-                && startTime.isBefore(other.endTime)
-                && other.startTime.isBefore(endTime);
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj instanceof MeetingTime) {
+            MeetingTime other = (MeetingTime) obj;
+            return day == other.day
+                    && startTime.equals(other.startTime)
+                    && endTime.equals(other.endTime)
+                    && room.equals(other.room);
+        }
+        return false;
     }
-
     @Override
     public String toString() {
         return day + " " + startTime + "-" + endTime + " Room: " + room;
