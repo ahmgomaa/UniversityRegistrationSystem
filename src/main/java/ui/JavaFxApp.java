@@ -24,6 +24,7 @@ import service.GraduationService;
 import service.InAppNotificationService;
 import service.RegistrationService;
 import service.ReportService;
+import service.UserService;
 
 import java.sql.Connection;
 
@@ -86,9 +87,11 @@ public class JavaFxApp extends Application {
                 new GradingService(notifications, students);
         GraduationService graduation = new GraduationService();
         ReportService reports = new ReportService();
+        UserService users =
+                new UserService(students, instructors, staff, notifications);
 
-        return new AppContext(students, instructors, staff, sections, semesters,
-                notifications, registration, grading, graduation, reports);
+        return new AppContext(departments, programs, students, instructors, staff, sections,
+                semesters, notifications, registration, grading, graduation, reports, users);
     }
 
     public void toggleAppearance() {

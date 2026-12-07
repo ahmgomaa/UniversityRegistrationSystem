@@ -80,6 +80,10 @@ public class ReportService {
 
         ArrayList<Semester> semesters = new ArrayList<Semester>();
         for (Enrollment e : record.getEnrollments()) {
+            if (e.getStatus() == EnrollmentStatus.PENDING
+                    || e.getStatus() == EnrollmentStatus.REJECTED) {
+                continue;
+            }
             Semester sem = e.getCourseSection().getSemester();
             if (!semesters.contains(sem)) {
                 semesters.add(sem);
@@ -90,9 +94,14 @@ public class ReportService {
 
         ArrayList<SemesterSummary> summaries = new ArrayList<SemesterSummary>();
         for (Semester sem : semesters) {
-            ArrayList<Enrollment> list = record.getEnrollmentsInSemester(sem);
+            ArrayList<Enrollment> list = new ArrayList<Enrollment>();
             int credits = 0;
-            for (Enrollment e : list) {
+            for (Enrollment e : record.getEnrollmentsInSemester(sem)) {
+                if (e.getStatus() == EnrollmentStatus.PENDING
+                        || e.getStatus() == EnrollmentStatus.REJECTED) {
+                    continue;
+                }
+                list.add(e);
                 if (e.getStatus() != EnrollmentStatus.WITHDRAWN) {
                     credits += e.getCourseSection().getCourse().getCreditHours();
                 }

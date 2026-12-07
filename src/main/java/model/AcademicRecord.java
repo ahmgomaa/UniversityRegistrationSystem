@@ -23,6 +23,10 @@ public class AcademicRecord {
         enrollments.add(e);
     }
 
+    public boolean removeEnrollment(Enrollment e) {
+        return e != null && enrollments.remove(e);
+    }
+
     public boolean contains(Enrollment e) {
         for (Enrollment existing : enrollments) {
             if (existing.equals(e)) {
@@ -48,6 +52,9 @@ public class AcademicRecord {
 
     public boolean hasEnrolledIn(Course course, Semester semester) {
         for (Enrollment e : enrollments) {
+            if (e.getStatus() == EnrollmentStatus.REJECTED) {
+                continue;
+            }
             Course sectionCourse = e.getCourseSection().getCourse();
             Semester sectionSemester = e.getCourseSection().getSemester();
             if (sectionCourse.equals(course) && sectionSemester.equals(semester)) {
@@ -69,7 +76,8 @@ public class AcademicRecord {
     public int getRegisteredCredits(Semester semester) {
         int credits = 0;
         for (Enrollment e : enrollments) {
-            if (e.getStatus() == EnrollmentStatus.ENROLLED
+            if ((e.getStatus() == EnrollmentStatus.ENROLLED
+                    || e.getStatus() == EnrollmentStatus.PENDING)
                     && e.getCourseSection().getSemester().equals(semester)) {
                 credits += e.getCourseSection().getCourse().getCreditHours();
             }

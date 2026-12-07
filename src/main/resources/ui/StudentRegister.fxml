@@ -31,7 +31,7 @@
             <Label fx:id="detailSchedule" />
             <Label fx:id="detailSeats" />
         </VBox>
-        <Button fx:id="confirmButton" id="register-confirm-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onConfirm" styleClass="primary-button" text="Confirm registration" />
+        <Button fx:id="confirmButton" id="register-confirm-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onConfirm" styleClass="primary-button" text="Submit registration request" />
         <Button fx:id="chooseAnotherButton" id="register-choose-another-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onBackToSection" styleClass="plain-button" text="Choose another section" />
         <Button fx:id="againButton" id="register-again-button" managed="false" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAgain" styleClass="primary-button" text="Register another course" visible="false" />
     </VBox>

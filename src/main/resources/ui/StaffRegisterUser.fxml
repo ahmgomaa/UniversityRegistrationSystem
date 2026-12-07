@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.StaffRegisterUserController">
+    <VBox spacing="12" styleClass="screen">
+        <Label styleClass="title" text="Register new user" />
+        <Label styleClass="section-label" text="USER TYPE (REGISTRAR ONLY)" />
+        <ComboBox fx:id="userTypeBox" id="register-user-type" maxWidth="Infinity" onAction="#onUserTypeChanged" />
+
+        <Label styleClass="section-label" text="USER ID" />
+        <TextField fx:id="userIdField" id="register-user-id" promptText="e.g. CS-1005 / IN-104 / AS-102" maxWidth="Infinity" />
+
+        <Label styleClass="section-label" text="FULL NAME" />
+        <TextField fx:id="nameField" id="register-user-name" promptText="Full name" maxWidth="Infinity" />
+
+        <Label styleClass="section-label" text="PHONE NUMBER (7-15 DIGITS)" />
+        <TextField fx:id="phoneField" id="register-user-phone" promptText="e.g. 0110000005" maxWidth="Infinity" />
+
+        <Label styleClass="section-label" text="PASSWORD (4 DIGITS)" />
+        <PasswordField fx:id="passwordField" id="register-user-password" promptText="4-digit PIN (e.g. 1234)" maxWidth="Infinity" />
+
+        <VBox fx:id="studentFields" spacing="10">
+            <Label styleClass="section-label" text="ADMISSION YEAR" />
+            <TextField fx:id="admissionYearField" id="register-user-admission-year" maxWidth="Infinity" />
+            <Label styleClass="section-label" text="PROGRAM" />
+            <ComboBox fx:id="programBox" id="register-user-program" promptText="Select a program" maxWidth="Infinity" />
+            <Label styleClass="section-label" text="ADVISOR (OPTIONAL)" />
+            <HBox spacing="8">
+                <ComboBox fx:id="advisorBox" id="register-user-advisor" promptText="No advisor assigned" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#onClearAdvisor" styleClass="plain-button" text="Clear" />
+            </HBox>
+        </VBox>
+
+        <VBox fx:id="departmentFields" managed="false" spacing="10" visible="false">
+            <Label styleClass="section-label" text="DEPARTMENT" />
+            <ComboBox fx:id="departmentBox" id="register-user-department" promptText="Select a department" maxWidth="Infinity" />
+        </VBox>
+
+        <VBox fx:id="staffRoleFields" managed="false" spacing="8" visible="false">
+            <Label styleClass="section-label" text="STAFF ROLES" />
+            <HBox spacing="16">
+                <CheckBox fx:id="advisorRoleCheck" id="register-user-role-advisor" text="ADVISOR" />
+                <CheckBox fx:id="registrarRoleCheck" id="register-user-role-registrar" text="REGISTRAR" />
+            </HBox>
+        </VBox>
+
+        <Button fx:id="createButton" id="register-user-submit" maxWidth="Infinity" mnemonicParsing="false" onAction="#onCreateUser" styleClass="primary-button" text="Create User" />
+        <Label fx:id="statusLabel" maxWidth="Infinity" wrapText="true" />
+    </VBox>
+</ScrollPane>

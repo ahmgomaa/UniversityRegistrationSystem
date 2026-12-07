@@ -15,12 +15,31 @@ public class SchemaInitializer {
 
     public static void ensureSchema(Connection connection) throws SQLException, IOException {
         if (schemaExists(connection)) {
+            ensureMigrations(connection);
             return;
         }
         System.out.println("Tables not found - creating the schema (schema.sql)...");
         executeScript(connection, "/schema.sql");
         executeScript(connection, "/demo_data.sql");
         System.out.println("Schema and demo data created.");
+    }
+
+    private static void ensureMigrations(Connection connection) throws SQLException {
+        String sql = "SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS "
+                + "WHERE TABLE_SCHEMA = DATABASE() "
+                + "AND TABLE_NAME = 'enrollments' "
+                + "AND COLUMN_NAME = 'status'";
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+            if (rs.next()) {
+                String columnType = rs.getString(1);
+                if (columnType != null && (!columnType.contains("'PENDING'") || !columnType.contains("'REJECTED'"))) {
+                    statement.executeUpdate(
+                            "ALTER TABLE enrollments MODIFY COLUMN status "
+                                    + "ENUM('PENDING','ENROLLED','WITHDRAWN','COMPLETED','REJECTED') NOT NULL");
+                }
+            }
+        }
     }
 
     private static boolean schemaExists(Connection connection) throws SQLException {

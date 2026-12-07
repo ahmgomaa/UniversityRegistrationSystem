@@ -19,7 +19,7 @@ public class Enrollment {
         }
         this.courseSection = courseSection;
         this.enrolledOn = enrolledOn;
-        this.status = EnrollmentStatus.ENROLLED;
+        this.status = EnrollmentStatus.PENDING;
     }
 
     //in DataBase
@@ -33,8 +33,10 @@ public class Enrollment {
         if (status == EnrollmentStatus.WITHDRAWN && (withdrawnOn == null || withdrawnOn.isBefore(enrolledOn) || grade != null)) {
             throw new IllegalArgumentException("Withdrawn enrollment must have a valid withdrawal date and no grade");
         }
-        if (status == EnrollmentStatus.ENROLLED && (grade != null || withdrawnOn != null)) {
-            throw new IllegalArgumentException("Active enrollment cannot have a grade or withdrawal date");
+        if ((status == EnrollmentStatus.ENROLLED
+                || status == EnrollmentStatus.PENDING
+                || status == EnrollmentStatus.REJECTED) && (grade != null || withdrawnOn != null)) {
+            throw new IllegalArgumentException("Pending, active, or rejected enrollment cannot have a grade or withdrawal date");
         }
         this.status = status;
         this.grade = grade;
@@ -65,13 +67,27 @@ public class Enrollment {
 
 
 
+    public void approve() throws InvalidEnrollmentException {
+        if (status != EnrollmentStatus.PENDING) {
+            throw new InvalidEnrollmentException("Only a pending enrollment can be approved, was " + status);
+        }
+        this.status = EnrollmentStatus.ENROLLED;
+    }
+
+    public void reject() throws InvalidEnrollmentException {
+        if (status != EnrollmentStatus.PENDING) {
+            throw new InvalidEnrollmentException("Only a pending enrollment can be rejected, was " + status);
+        }
+        this.status = EnrollmentStatus.REJECTED;
+    }
+
     public void withdraw(LocalDate date) throws InvalidEnrollmentException {
         if (date == null) {
             throw new IllegalArgumentException("Withdrawal date cannot be null");
         }
 
-        if (status != EnrollmentStatus.ENROLLED) {
-            throw new InvalidEnrollmentException("Only an active enrollment can be withdrawn, was " + status);
+        if (status != EnrollmentStatus.ENROLLED && status != EnrollmentStatus.PENDING) {
+            throw new InvalidEnrollmentException("Only an active or pending enrollment can be withdrawn, was " + status);
         }
         this.status = EnrollmentStatus.WITHDRAWN;
         this.withdrawnOn = date;

@@ -114,7 +114,7 @@ CREATE TABLE enrollments (
     enrollment_id INT PRIMARY KEY AUTO_INCREMENT,
     user_id VARCHAR(20) NOT NULL,
     section_id VARCHAR(30) NOT NULL,
-    status ENUM('ENROLLED','WITHDRAWN','COMPLETED') NOT NULL,
+    status ENUM('PENDING','ENROLLED','WITHDRAWN','COMPLETED','REJECTED') NOT NULL,
     score INT NULL CHECK (score BETWEEN 0 AND 100),
     enrolled_on DATE NOT NULL,
     withdrawn_on DATE NULL,
