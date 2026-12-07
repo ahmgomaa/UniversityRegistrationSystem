@@ -100,7 +100,7 @@ public class InstructorController {
 
     private ArrayList<CourseSection> mySections() {
         ArrayList<CourseSection> mine = new ArrayList<>();
-        for (CourseSection candidate : context.getStore().getSections()) {
+        for (CourseSection candidate : context.getSections().findAll()) {
             if (candidate.getInstructor().equals(instructor)) {
                 mine.add(candidate);
             }

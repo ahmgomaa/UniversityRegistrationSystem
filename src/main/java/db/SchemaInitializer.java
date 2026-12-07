@@ -24,7 +24,7 @@ public class SchemaInitializer {
     }
 
     private static boolean schemaExists(Connection connection) throws SQLException {
-        ResultSet tables = connection.getMetaData().getTables(null, null, "students", new String[]{"TABLE"});
+        ResultSet tables = connection.getMetaData().getTables(null, null, "notifications", new String[]{"TABLE"});
         boolean exists = tables.next();
         tables.close();
         return exists;

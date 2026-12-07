@@ -46,7 +46,7 @@ public class StaffStudentsController {
                 new double[] {3, 2, 3, 2, 4, 3});
         int active = 0;
         int probation = 0;
-        for (Student student : context.getStore().getStudents()) {
+        for (Student student : context.getStudents().findAll()) {
             String advisor = student.getAdvisor() == null
                     ? "None" : student.getAdvisor().getName();
             studentsList.addRow(new String[] {student.getName(),
@@ -61,17 +61,17 @@ public class StaffStudentsController {
                 probation++;
             }
         }
-        totalValue.setText(String.valueOf(context.getStore().getStudents().size()));
+        totalValue.setText(String.valueOf(context.getStudents().findAll().size()));
         activeValue.setText(String.valueOf(active));
         probationValue.setText(String.valueOf(probation));
-        if (context.getStore().getStudents().isEmpty()) {
+        if (context.getStudents().findAll().isEmpty()) {
             studentsList.showEmpty("No students.");
         }
 
         studentsList.setSelectionListener(new RowTable.SelectionListener() {
             @Override
             public void selected(int index) {
-                ArrayList<Student> students = context.getStore().getStudents();
+                ArrayList<Student> students = context.getStudents().findAll();
                 if (index < 0 || index >= students.size()) {
                     return;
                 }

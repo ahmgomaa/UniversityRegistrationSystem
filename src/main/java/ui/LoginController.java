@@ -47,14 +47,14 @@ public class LoginController {
     }
 
     private User findUserById(String id) {
-        User user = context.getStore().findById(id);
+        User user = context.getStudents().findById(id);
         if (user != null) {
             return user;
         }
-        user = context.getStore().findInstructorById(id);
+        user = context.getInstructors().findById(id);
         if (user != null) {
             return user;
         }
-        return context.getStore().findStaffById(id);
+        return context.getStaff().findById(id);
     }
 }

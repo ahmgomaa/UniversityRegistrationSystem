@@ -10,13 +10,13 @@ INSERT INTO users (user_id, name, email, password_hash, phone, user_type) VALUES
 ('IN-101', 'Omar Khaled', 'ASU@IN-101', '8641', '0100000001', 'INSTRUCTOR'),
 ('IN-102', 'Laila Hassan', 'ASU@IN-102', '8641', '0100000002', 'INSTRUCTOR'),
 ('IN-103', 'Yousef Adel', 'ASU@IN-103', '8641', '0100000003', 'INSTRUCTOR'),
-('AS-11', 'Mona Sabet', 'ASU@AS-11', '8641', '0100000004', 'STAFF');
+('AS-101', 'Mona Sabet', 'ASU@AS-101', '8641', '0100000004', 'STAFF');
 
 INSERT INTO staff_members (user_id, dept_code, roles) VALUES
 ('IN-101', 'CS', ''),
 ('IN-102', 'CS', ''),
 ('IN-103', 'MA', ''),
-('AS-11', 'CS', 'ADVISOR,REGISTRAR');
+('AS-101', 'CS', 'ADVISOR,REGISTRAR');
 
 INSERT INTO programs (program_id, name, dept_code, total_credits, min_cgpa, elective_credits,
                       max_credits_per_semester, probation_max_credits, probation_cgpa, number_of_levels) VALUES
@@ -77,7 +77,7 @@ INSERT INTO meeting_times (section_id, meeting_day, start_time, end_time, room) 
 ('SEC-CS210-F25-01', 'WEDNESDAY', '11:00:00', '12:40:00', 'A5');
 
 INSERT INTO students (user_id, student_number, admission_year, academic_status, program_id, advisor_id) VALUES
-('CS-1001', 'CS-1001', 2025, 'ACTIVE', 1, 'AS-11'),
+('CS-1001', 'CS-1001', 2025, 'ACTIVE', 1, 'AS-101'),
 ('CS-1002', 'CS-1002', 2025, 'ACTIVE', 1, NULL),
 ('CS-1003', 'CS-1003', 2025, 'PROBATION', 1, NULL),
 ('CS-1004', 'CS-1004', 2024, 'GRADUATED', 2, NULL);

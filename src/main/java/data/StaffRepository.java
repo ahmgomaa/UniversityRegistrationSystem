@@ -1,0 +1,64 @@
+package data;
+
+import model.AcademicStaff;
+import model.Department;
+import model.User;
+import model.enums.StaffRole;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+
+public class StaffRepository extends JdbcRepository<AcademicStaff> {
+
+    private final DepartmentRepository departments;
+
+    public StaffRepository(Connection connection, DepartmentRepository departments) {
+        super(connection);
+        this.departments = departments;
+    }
+
+    @Override
+    protected ArrayList<AcademicStaff> load() throws SQLException {
+        ArrayList<AcademicStaff> staff = new ArrayList<AcademicStaff>();
+        String sql = "SELECT u.user_id, u.name, u.phone, u.password_hash, s.dept_code, s.roles "
+                + "FROM users u JOIN staff_members s ON u.user_id = s.user_id "
+                + "WHERE u.user_type = 'STAFF'";
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+            while (rs.next()) {
+                Department department = departments.findById(rs.getString("dept_code"));
+                staff.add(new AcademicStaff(rs.getString("user_id"), rs.getString("name"),
+                        rs.getString("phone"),
+                        User.HashedPassword.of(rs.getString("password_hash")),
+                        department, parseRoles(rs.getString("roles"))));
+            }
+        }
+        return staff;
+    }
+
+    public AcademicStaff findById(String userId) {
+        for (AcademicStaff member : findAll()) {
+            if (member.getUserId().equals(userId)) {
+                return member;
+            }
+        }
+        return null;
+    }
+
+    private static ArrayList<StaffRole> parseRoles(String rolesText) {
+        ArrayList<StaffRole> roles = new ArrayList<StaffRole>();
+        if (rolesText == null || rolesText.isEmpty()) {
+            return roles;
+        }
+        for (String part : rolesText.split(",")) {
+            String value = part.trim();
+            if (!value.isEmpty()) {
+                roles.add(StaffRole.valueOf(value));
+            }
+        }
+        return roles;
+    }
+}

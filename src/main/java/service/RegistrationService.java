@@ -1,5 +1,6 @@
 package service;
 
+import data.StudentRepository;
 import model.AcademicRecord;
 import model.Course;
 import model.CourseSection;
@@ -10,18 +11,17 @@ import model.Student;
 import model.enums.AcademicStatus;
 import model.enums.EnrollmentStatus;
 import model.exceptions.InvalidEnrollmentException;
-import port.NotificationService;
-import port.StudentRepository;
+import model.exceptions.RegistrationException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class RegistrationService {
 
-    private final NotificationService notificationService;
+    private final InAppNotificationService notificationService;
     private final StudentRepository studentRepository;
 
-    public RegistrationService(NotificationService notificationService,
+    public RegistrationService(InAppNotificationService notificationService,
                                StudentRepository studentRepository) {
         this.notificationService = notificationService;
         this.studentRepository = studentRepository;
@@ -83,7 +83,7 @@ public class RegistrationService {
 
         Enrollment enrollment = new Enrollment(section, today);
         try {
-        record.addEnrollment(enrollment);
+            record.addEnrollment(enrollment);
         } catch (InvalidEnrollmentException e) {
             throw new RuntimeException(e);
         }
@@ -114,7 +114,7 @@ public class RegistrationService {
             throw new RegistrationException(errors);
         }
         try {
-                enrollment.withdraw(today);
+            enrollment.withdraw(today);
         } catch (InvalidEnrollmentException e) {
             throw new RuntimeException(e);
         }

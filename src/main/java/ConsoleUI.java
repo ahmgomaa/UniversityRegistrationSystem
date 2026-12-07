@@ -1,4 +1,8 @@
-import data.DataStore;
+import data.InstructorRepository;
+import data.SectionRepository;
+import data.SemesterRepository;
+import data.StaffRepository;
+import data.StudentRepository;
 import model.AcademicStaff;
 import model.Course;
 import model.CourseSection;
@@ -15,7 +19,7 @@ import service.GraduationService.GraduationReport;
 import service.GradingService;
 import service.GradingService.RosterEntry;
 import service.InAppNotificationService;
-import service.RegistrationException;
+import model.exceptions.RegistrationException;
 import service.RegistrationService;
 import service.ReportService;
 import service.ReportService.SemesterSummary;
@@ -28,7 +32,11 @@ import java.util.Scanner;
 
 public class ConsoleUI {
 
-    private final DataStore store;
+    private final StudentRepository students;
+    private final InstructorRepository instructors;
+    private final StaffRepository staff;
+    private final SectionRepository sections;
+    private final SemesterRepository semesters;
     private final RegistrationService registration;
     private final GradingService grading;
     private final GraduationService graduation;
@@ -36,13 +44,21 @@ public class ConsoleUI {
     private final InAppNotificationService notifications;
     private final Scanner scanner = new Scanner(System.in);
 
-    public ConsoleUI(DataStore store,
+    public ConsoleUI(StudentRepository students,
+                     InstructorRepository instructors,
+                     StaffRepository staff,
+                     SectionRepository sections,
+                     SemesterRepository semesters,
                      RegistrationService registration,
                      GradingService grading,
                      GraduationService graduation,
                      ReportService reports,
                      InAppNotificationService notifications) {
-        this.store = store;
+        this.students = students;
+        this.instructors = instructors;
+        this.staff = staff;
+        this.sections = sections;
+        this.semesters = semesters;
         this.registration = registration;
         this.grading = grading;
         this.graduation = graduation;
@@ -82,7 +98,7 @@ public class ConsoleUI {
     }
 
     private void signInFlow() {
-        System.out.print("\nUser ID (e.g. CS-1001, IN-101, AS-11): ");
+        System.out.print("\nUser ID (e.g. CS-1001, IN-101, AS-101): ");
         String userId = readLine();
         if (userId == null || userId.isEmpty()) {
             return;
@@ -115,15 +131,15 @@ public class ConsoleUI {
     }
 
     private User findUserById(String id) {
-        User user = store.findById(id);
+        User user = students.findById(id);
         if (user != null) {
             return user;
         }
-        user = store.findInstructorById(id);
+        user = instructors.findById(id);
         if (user != null) {
             return user;
         }
-        return store.findStaffById(id);
+        return staff.findById(id);
     }
 
     private void studentPortal(Student student) {
@@ -181,14 +197,14 @@ public class ConsoleUI {
         if (sectionId == null || sectionId.isEmpty()) {
             return;
         }
-        CourseSection section = store.findSectionById(sectionId.trim());
+        CourseSection section = sections.findById(sectionId.trim());
         if (section == null) {
             System.out.println("[ERROR] Section not found: " + sectionId);
             return;
         }
         try {
             Enrollment e = registration.register(student, section, LocalDate.now());
-            store.save();
+            students.saveAll();
             System.out.println("[SUCCESS] Enrolled in " + e.getCourseSection());
         } catch (RegistrationException ex) {
             System.out.println("[REGISTRATION FAILED]");
@@ -230,7 +246,7 @@ public class ConsoleUI {
         }
         try {
             registration.withdraw(student, target, LocalDate.now());
-            store.save();
+            students.saveAll();
             System.out.println("[SUCCESS] Withdrawn from " + sectionId);
         } catch (RegistrationException ex) {
             System.out.println("[WITHDRAWAL FAILED] " + ex.getMessage());
@@ -248,7 +264,7 @@ public class ConsoleUI {
         try {
             user.changePassword(oldPassword.trim(), newPassword.trim());
             if (user instanceof Student) {
-                store.save();
+                students.saveAll();
             }
             System.out.println("[SUCCESS] Password updated.");
         } catch (IllegalArgumentException ex) {
@@ -291,7 +307,7 @@ public class ConsoleUI {
 
     private void viewInstructorSections(Instructor instructor) {
         for (Semester semester : sortedSemesters()) {
-            for (CourseSection section : store.getSectionsInSemester(semester)) {
+            for (CourseSection section : sections.findBySemester(semester)) {
                 if (section.getInstructor().equals(instructor)) {
                     ArrayList<RosterEntry> roster = grading.getRoster(instructor, section);
                     System.out.println();
@@ -321,7 +337,7 @@ public class ConsoleUI {
         }
         try {
             int score = Integer.parseInt(scoreText.trim());
-            Student student = store.findById(studentId.trim());
+            Student student = students.findById(studentId.trim());
             if (student == null) {
                 System.out.println("[ERROR] Student not found.");
                 return;
@@ -337,7 +353,7 @@ public class ConsoleUI {
                 return;
             }
             grading.recordGrade(instructor, student, enrollment, score);
-            store.save();
+            students.saveAll();
             System.out.println("[SUCCESS] Grade recorded: " + enrollment.getGrade());
         } catch (NumberFormatException ex) {
             System.out.println("[ERROR] Score must be an integer between 0 and 100.");
@@ -378,7 +394,7 @@ public class ConsoleUI {
     }
 
     private void viewAllStudents() {
-        for (Student s : store.findAll()) {
+        for (Student s : students.findAll()) {
             System.out.println(" - " + s.getUserId() + " | " + s.getName()
                     + " | " + s.getStudentNumber()
                     + " | Status: " + s.getAcademicStatus()
@@ -396,16 +412,16 @@ public class ConsoleUI {
             return;
         }
         try {
-            Student student = store.findById(studentId.trim());
+            Student student = students.findById(studentId.trim());
             if (student == null) {
                 System.out.println("[ERROR] Student not found.");
                 return;
             }
             AcademicStatus status = AcademicStatus.valueOf(statusText.trim().toUpperCase());
             student.updateAcademicStatus(member, status);
-            store.save();
+            students.saveAll();
             System.out.println("[SUCCESS] Updated status for " + student.getName());
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException | model.exceptions.UnauthorizedActionException ex) {
             System.out.println("[ERROR] " + ex.getMessage());
         }
     }
@@ -421,13 +437,13 @@ public class ConsoleUI {
             return;
         }
         try {
-            Student student = store.findById(studentId.trim());
+            Student student = students.findById(studentId.trim());
             if (student == null) {
                 System.out.println("[ERROR] Student not found.");
                 return;
             }
             student.assignAdvisor(member);
-            store.save();
+            students.saveAll();
             System.out.println("[SUCCESS] Assigned " + member.getName() + " to " + student.getName());
         } catch (IllegalArgumentException ex) {
             System.out.println("[ERROR] " + ex.getMessage());
@@ -445,7 +461,7 @@ public class ConsoleUI {
             return;
         }
         try {
-            CourseSection section = store.findSectionById(sectionId.trim());
+            CourseSection section = sections.findById(sectionId.trim());
             if (section == null) {
                 System.out.println("[ERROR] Section not found.");
                 return;
@@ -465,7 +481,7 @@ public class ConsoleUI {
             System.out.println();
             System.out.println("=== Semester: " + semester
                     + " (" + semester.getRegistrationPeriod() + ") ===");
-            for (CourseSection section : store.getSectionsInSemester(semester)) {
+            for (CourseSection section : sections.findBySemester(semester)) {
                 int enrolled = countEnrolled(section);
                 System.out.println("  " + section.getSectionId() + " | " + section
                         + " | Instructor: " + section.getInstructor().getName()
@@ -515,7 +531,7 @@ public class ConsoleUI {
 
     private ArrayList<Semester> sortedSemesters() {
         ArrayList<Semester> list = new ArrayList<Semester>();
-        for (Semester s : store.getSemesters()) {
+        for (Semester s : semesters.findAll()) {
             list.add(s);
         }
         Collections.sort(list);
@@ -524,7 +540,7 @@ public class ConsoleUI {
 
     private int countEnrolled(CourseSection section) {
         int count = 0;
-        for (Student s : store.findAll()) {
+        for (Student s : students.findAll()) {
             for (Enrollment e : s.getAcademicRecord().getEnrollments()) {
                 if (e.getStatus() == EnrollmentStatus.ENROLLED
                         && e.getCourseSection().equals(section)) {

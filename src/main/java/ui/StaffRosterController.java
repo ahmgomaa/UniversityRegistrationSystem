@@ -32,7 +32,7 @@ public class StaffRosterController {
         this.context = context;
         this.staff = staff;
         sectionBox.setItems(FXCollections.observableArrayList(
-                context.getStore().getSections()));
+                context.getSections().findAll()));
         rosterList.setSelectable(false);
         rosterList.setColumns(new String[] {"STUDENT", "ID", "GRADE"},
                 new double[] {4, 2, 2});

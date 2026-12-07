@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 import model.CourseSection;
 import model.Semester;
 import model.Student;
-import service.RegistrationException;
+import model.exceptions.RegistrationException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -93,7 +93,7 @@ public class StudentRegisterController {
         sectionsList.setColumns(
                 new String[] {"CODE", "COURSE", "NO.", "INSTRUCTOR", "SCHEDULE", "SEATS"},
                 new double[] {1.3, 3.4, 0.5, 1.5, 4.0, 0.8});
-        ArrayList<Semester> semesters = context.getStore().getSemesters();
+        ArrayList<Semester> semesters = context.getSemesters().findAll();
         semesterBox.setItems(FXCollections.observableArrayList(semesters));
         if (!semesters.isEmpty()) {
             semesterBox.setValue(semesters.get(0));
@@ -132,7 +132,7 @@ public class StudentRegisterController {
     }
 
     private void fillSections() {
-        sections = context.getStore().getSectionsInSemester(regSemester);
+        sections = context.getSections().findBySemester(regSemester);
         sectionsList.clear();
         for (CourseSection section : sections) {
             StringBuilder schedule = new StringBuilder();

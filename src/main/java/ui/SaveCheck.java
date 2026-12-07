@@ -11,7 +11,7 @@ import java.sql.SQLException;
  * Verifies, with a fresh read from the database, that a change the UI
  * just made really reached the database.
  *
- * DataStore.save() never reports a failure — it catches every
+ * StudentRepository.save() never reports a failure — it catches every
  * SQLException and only prints it — so a silent save tells the UI
  * nothing. These checks ask the database directly instead, using the
  * same connection settings the app itself uses
@@ -24,8 +24,10 @@ public final class SaveCheck {
     private SaveCheck() {
     }
 
+    private static final DatabaseConnection DB = DatabaseConnection.fromProperties();
+
     private static Connection open() throws SQLException {
-        return DatabaseConnection.fromProperties().getConnection();
+        return DB.getConnection();
     }
 
     /** True when the enrollment row exists with the expected status. */

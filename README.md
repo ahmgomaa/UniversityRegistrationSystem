@@ -37,11 +37,11 @@ Layered architecture — each layer depends only on the layers below it.
 
 | Layer | Package / class | Responsibility |
 | --- | --- | --- |
-| Bootstrap | `Main` | Connects to MySQL, creates the schema when needed, loads the data, wires the objects, and starts the console. |
+| Bootstrap | `Main` | Connects to MySQL, creates the schema when needed, wires the repositories and services, and starts the console. |
 | Presentation | `ConsoleUI` | Menus, input, and output. |
 | Services | `service` | Registration, withdrawal, grading, graduation audit, transcripts, notifications. |
 | Domain model | `model`, `model.enums` | Students, courses, sections, enrollments, grades, and their validation and calculations. |
-| Data access | `data`, `db` | Loads the object graph from MySQL and writes changes back; creates the schema on first run. |
+| Data access | `data`, `db` | JDBC repositories: each table is read from MySQL the first time it is needed and changes are written back; creates the schema on first run. |
 | Ports | `port` | The `NotificationService` and `StudentRepository` interfaces the services depend on. |
 
 The full design — class structure, relationships, the 13-table database schema, and the object-oriented concepts applied — is in [`docs/Project_Report.md`](docs/Project_Report.md). The class diagram is in [`UML-diagram.pdf`](UML-diagram.pdf).
@@ -96,7 +96,7 @@ Replace `mysql-connector-j.jar` with the path to your Connector/J jar.
 src/main/java/
 ├── Main.java            # Entry point
 ├── ConsoleUI.java       # Console menus for all four user types
-├── data/                # DataStore — loads/saves the object graph, implements StudentRepository
+├── data/                # JDBC repositories (lazy loading) for every table
 ├── db/                  # DatabaseConnection, SchemaInitializer
 ├── model/               # User, Student, Instructor, AcademicStaff, Course, CourseSection, ...
 ├── model/enums/         # AcademicStatus, EnrollmentStatus, Term, StaffRole, LetterGrade

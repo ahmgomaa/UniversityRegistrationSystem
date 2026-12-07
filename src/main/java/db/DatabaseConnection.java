@@ -48,6 +48,20 @@ public class DatabaseConnection {
         return DriverManager.getConnection(url, user, password);
     }
 
+    /** Connects, creating the database and schema first if they are missing. */
+    public static Connection open() throws SQLException, java.io.IOException {
+        DatabaseConnection db = fromProperties();
+        Connection connection;
+        try {
+            connection = db.getConnection();
+        } catch (SQLException e) {
+            db.createDatabase();
+            connection = db.getConnection();
+        }
+        SchemaInitializer.ensureSchema(connection);
+        return connection;
+    }
+
     public void createDatabase() throws SQLException {
         String databaseName = extractDatabaseName(url);
         if (databaseName == null) {

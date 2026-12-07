@@ -2,9 +2,16 @@ package ui;
 
 import atlantafx.base.theme.CupertinoDark;
 import atlantafx.base.theme.CupertinoLight;
-import data.DataStore;
+import data.CourseRepository;
+import data.DepartmentRepository;
+import data.InstructorRepository;
+import data.NotificationRepository;
+import data.ProgramRepository;
+import data.SectionRepository;
+import data.SemesterRepository;
+import data.StaffRepository;
+import data.StudentRepository;
 import db.DatabaseConnection;
-import db.SchemaInitializer;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -19,7 +26,6 @@ import service.RegistrationService;
 import service.ReportService;
 
 import java.sql.Connection;
-import java.sql.SQLException;
 
 public class JavaFxApp extends Application {
 
@@ -56,28 +62,33 @@ public class JavaFxApp extends Application {
     }
 
     private static AppContext buildContext() throws Exception {
-        DatabaseConnection db = DatabaseConnection.fromProperties();
-        Connection connection;
-        try {
-            connection = db.getConnection();
-        } catch (SQLException e) {
-            db.createDatabase();
-            connection = db.getConnection();
-        }
-        SchemaInitializer.ensureSchema(connection);
-        DataStore store = new DataStore(connection);
-        store.load();
+        Connection connection = DatabaseConnection.open();
+
+        // The repositories read from MySQL on first use, so nothing is loaded here.
+        DepartmentRepository departments = new DepartmentRepository(connection);
+        CourseRepository courses = new CourseRepository(connection, departments);
+        ProgramRepository programs = new ProgramRepository(connection, departments, courses);
+        SemesterRepository semesters = new SemesterRepository(connection);
+        InstructorRepository instructors = new InstructorRepository(connection, departments);
+        StaffRepository staff = new StaffRepository(connection, departments);
+        SectionRepository sections =
+                new SectionRepository(connection, courses, instructors, semesters);
+        StudentRepository students =
+                new StudentRepository(connection, programs, staff, sections);
+        NotificationRepository notificationRows =
+                new NotificationRepository(connection, students, instructors, staff);
 
         InAppNotificationService notifications =
-                new InAppNotificationService(store.getNotifications());
+                new InAppNotificationService(notificationRows);
         RegistrationService registration =
-                new RegistrationService(notifications, store);
+                new RegistrationService(notifications, students);
         GradingService grading =
-                new GradingService(notifications, store);
+                new GradingService(notifications, students);
         GraduationService graduation = new GraduationService();
         ReportService reports = new ReportService();
 
-        return new AppContext(store, notifications, registration, grading, graduation, reports);
+        return new AppContext(students, instructors, staff, sections, semesters,
+                notifications, registration, grading, graduation, reports);
     }
 
     public void toggleAppearance() {
