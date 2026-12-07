@@ -1,4 +1,7 @@
+import data.DataAccessException;
+import data.DepartmentRepository;
 import data.InstructorRepository;
+import data.ProgramRepository;
 import data.SectionRepository;
 import data.SemesterRepository;
 import data.StaffRepository;
@@ -6,14 +9,18 @@ import data.StudentRepository;
 import model.AcademicStaff;
 import model.Course;
 import model.CourseSection;
+import model.Department;
 import model.Enrollment;
 import model.Instructor;
 import model.Notification;
+import model.Program;
 import model.Semester;
 import model.Student;
 import model.User;
 import model.enums.AcademicStatus;
 import model.enums.EnrollmentStatus;
+import model.enums.StaffRole;
+import model.exceptions.UnauthorizedActionException;
 import service.GraduationService;
 import service.GraduationService.GraduationReport;
 import service.GradingService;
@@ -21,9 +28,11 @@ import service.GradingService.RosterEntry;
 import service.InAppNotificationService;
 import model.exceptions.RegistrationException;
 import service.RegistrationService;
+import service.RegistrationService.PendingRequest;
 import service.ReportService;
 import service.ReportService.SemesterSummary;
 import service.ReportService.Transcript;
+import service.UserService;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -32,6 +41,8 @@ import java.util.Scanner;
 
 public class ConsoleUI {
 
+    private final DepartmentRepository departments;
+    private final ProgramRepository programs;
     private final StudentRepository students;
     private final InstructorRepository instructors;
     private final StaffRepository staff;
@@ -42,9 +53,12 @@ public class ConsoleUI {
     private final GraduationService graduation;
     private final ReportService reports;
     private final InAppNotificationService notifications;
+    private final UserService users;
     private final Scanner scanner = new Scanner(System.in);
 
-    public ConsoleUI(StudentRepository students,
+    public ConsoleUI(DepartmentRepository departments,
+                     ProgramRepository programs,
+                     StudentRepository students,
                      InstructorRepository instructors,
                      StaffRepository staff,
                      SectionRepository sections,
@@ -53,7 +67,10 @@ public class ConsoleUI {
                      GradingService grading,
                      GraduationService graduation,
                      ReportService reports,
-                     InAppNotificationService notifications) {
+                     InAppNotificationService notifications,
+                     UserService users) {
+        this.departments = departments;
+        this.programs = programs;
         this.students = students;
         this.instructors = instructors;
         this.staff = staff;
@@ -64,6 +81,7 @@ public class ConsoleUI {
         this.graduation = graduation;
         this.reports = reports;
         this.notifications = notifications;
+        this.users = users;
     }
 
     public void run() {
@@ -205,7 +223,8 @@ public class ConsoleUI {
         try {
             Enrollment e = registration.register(student, section, LocalDate.now());
             students.saveAll();
-            System.out.println("[SUCCESS] Enrolled in " + e.getCourseSection());
+            System.out.println("[SUBMITTED] Registration request submitted for "
+                    + e.getCourseSection() + " (Pending advisor approval)");
         } catch (RegistrationException ex) {
             System.out.println("[REGISTRATION FAILED]");
             for (String err : ex.getErrors()) {
@@ -217,19 +236,21 @@ public class ConsoleUI {
     private void withdrawFromSection(Student student) {
         ArrayList<Enrollment> active = new ArrayList<Enrollment>();
         for (Enrollment e : student.getAcademicRecord().getEnrollments()) {
-            if (e.getStatus() == EnrollmentStatus.ENROLLED) {
+            if (e.getStatus() == EnrollmentStatus.ENROLLED
+                    || e.getStatus() == EnrollmentStatus.PENDING) {
                 active.add(e);
             }
         }
         if (active.isEmpty()) {
-            System.out.println("No active enrollments.");
+            System.out.println("No active or pending enrollments.");
             return;
         }
         for (Enrollment e : active) {
             System.out.println(" - " + e.getCourseSection().getSectionId()
-                    + ": " + e.getCourseSection());
+                    + ": " + e.getCourseSection()
+                    + " [" + e.getStatus() + "]");
         }
-        System.out.print("Enter Section ID to withdraw from: ");
+        System.out.print("Enter Section ID to withdraw/cancel: ");
         String sectionId = readLine();
         if (sectionId == null || sectionId.isEmpty()) {
             return;
@@ -374,6 +395,8 @@ public class ConsoleUI {
             System.out.println("2. Update Student Academic Status [REGISTRAR]");
             System.out.println("3. Assign Advisor to Student [ADVISOR]");
             System.out.println("4. View Section Roster [REGISTRAR]");
+            System.out.println("5. Review Pending Course Registrations [ADVISOR]");
+            System.out.println("6. Register New User [REGISTRAR]");
             System.out.println("0. Sign Out");
             System.out.print("Select an option: ");
             String choice = readLine();
@@ -387,6 +410,10 @@ public class ConsoleUI {
                 assignAdvisor(member);
             } else if (choice.equals("4")) {
                 viewRosterAsRegistrar(member);
+            } else if (choice.equals("5")) {
+                reviewPendingRegistrations(member);
+            } else if (choice.equals("6")) {
+                registerNewUser(member);
             } else {
                 System.out.println("Invalid option.");
             }
@@ -472,6 +499,193 @@ public class ConsoleUI {
                         + " [" + r.getEnrollment().getStatus() + "]");
             }
         } catch (IllegalArgumentException ex) {
+            System.out.println("[ERROR] " + ex.getMessage());
+        }
+    }
+
+    private void reviewPendingRegistrations(AcademicStaff member) {
+        ArrayList<PendingRequest> pending;
+        try {
+            pending = registration.getPendingRequests(member);
+        } catch (UnauthorizedActionException ex) {
+            System.out.println("[ERROR] " + ex.getMessage());
+            return;
+        }
+        if (pending.isEmpty()) {
+            System.out.println("No pending registration requests.");
+            return;
+        }
+        for (int i = 0; i < pending.size(); i++) {
+            PendingRequest req = pending.get(i);
+            CourseSection section = req.getEnrollment().getCourseSection();
+            System.out.println(" " + (i + 1) + ". " + req.getStudent().getUserId()
+                    + " - " + req.getStudent().getName()
+                    + " | " + section.getSectionId()
+                    + " (" + section.getCourse().getCourseCode()
+                    + " Sec " + section.getSectionNo()
+                    + ", " + section.getSemester() + ")");
+        }
+        System.out.print("Select request number (or 0 to cancel): ");
+        String indexText = readLine();
+        if (indexText == null || indexText.equals("0")) {
+            return;
+        }
+        int idx;
+        try {
+            idx = Integer.parseInt(indexText.trim()) - 1;
+        } catch (NumberFormatException ex) {
+            System.out.println("[ERROR] Invalid number.");
+            return;
+        }
+        if (idx < 0 || idx >= pending.size()) {
+            System.out.println("[ERROR] Selection out of range.");
+            return;
+        }
+        PendingRequest chosen = pending.get(idx);
+        System.out.print("Action — Approve (A) or Reject (R): ");
+        String action = readLine();
+        if (action == null) {
+            return;
+        }
+        try {
+            if (action.equalsIgnoreCase("A")) {
+                registration.approveRegistration(member, chosen.getStudent(), chosen.getEnrollment());
+                System.out.println("[SUCCESS] Approved " + chosen.getStudent().getName()
+                        + " for " + chosen.getEnrollment().getCourseSection().getCourse().getCourseCode());
+            } else if (action.equalsIgnoreCase("R")) {
+                System.out.print("Rejection reason (optional): ");
+                String reason = readLine();
+                registration.rejectRegistration(member, chosen.getStudent(), chosen.getEnrollment(), reason);
+                System.out.println("[SUCCESS] Rejected " + chosen.getStudent().getName()
+                        + "'s request for " + chosen.getEnrollment().getCourseSection().getCourse().getCourseCode());
+            } else {
+                System.out.println("Invalid action.");
+            }
+        } catch (UnauthorizedActionException | RegistrationException ex) {
+            System.out.println("[ERROR] " + ex.getMessage());
+        }
+    }
+
+    private void registerNewUser(AcademicStaff member) {
+        if (!member.hasRole(StaffRole.REGISTRAR)) {
+            System.out.println("[ERROR] REGISTRAR role required.");
+            return;
+        }
+        System.out.println("User type: 1. Student  2. Instructor  3. Academic Staff");
+        System.out.print("Select type: ");
+        String type = readLine();
+        if (type == null) {
+            return;
+        }
+        String suggestedId;
+        if ("1".equals(type)) {
+            suggestedId = users.nextStudentId();
+        } else if ("2".equals(type)) {
+            suggestedId = users.nextInstructorId();
+        } else if ("3".equals(type)) {
+            suggestedId = users.nextStaffId();
+        } else {
+            System.out.println("Invalid user type.");
+            return;
+        }
+        System.out.print("User ID [default " + suggestedId + "]: ");
+        String userId = readLine();
+        if (userId == null || userId.isEmpty()) {
+            userId = suggestedId;
+        }
+        System.out.print("Full Name: ");
+        String name = readLine();
+        System.out.print("Phone (7-15 digits): ");
+        String phone = readLine();
+        System.out.print("Password (4 digits): ");
+        String password = readLine();
+        if (name == null || phone == null || password == null) {
+            return;
+        }
+        try {
+            if ("1".equals(type)) {
+                System.out.print("Admission Year [default " + LocalDate.now().getYear() + "]: ");
+                String yearText = readLine();
+                int year = (yearText == null || yearText.isEmpty())
+                        ? LocalDate.now().getYear()
+                        : Integer.parseInt(yearText.trim());
+                ArrayList<Program> programList = programs.findAll();
+                if (programList.isEmpty()) {
+                    System.out.println("[ERROR] No programs found.");
+                    return;
+                }
+                for (int i = 0; i < programList.size(); i++) {
+                    System.out.println(" " + (i + 1) + ". " + programList.get(i).getName());
+                }
+                System.out.print("Select program number: ");
+                String progText = readLine();
+                if (progText == null) {
+                    return;
+                }
+                int progIdx = Integer.parseInt(progText.trim()) - 1;
+                if (progIdx < 0 || progIdx >= programList.size()) {
+                    System.out.println("[ERROR] Invalid program selection.");
+                    return;
+                }
+                System.out.print("Advisor ID (optional, press Enter to skip): ");
+                String advisorId = readLine();
+                AcademicStaff advisor = (advisorId == null || advisorId.isEmpty())
+                        ? null : staff.findById(advisorId.trim());
+                if (advisorId != null && !advisorId.isEmpty() && advisor == null) {
+                    System.out.println("[ERROR] Advisor not found: " + advisorId);
+                    return;
+                }
+                Student created = users.registerStudent(member, userId, name, phone, password,
+                        userId, year, programList.get(progIdx), advisor);
+                System.out.println("[SUCCESS] Registered Student: " + created.getUserId()
+                        + " (" + created.getEmail() + ")");
+            } else {
+                ArrayList<Department> deptList = departments.findAll();
+                if (deptList.isEmpty()) {
+                    System.out.println("[ERROR] No departments found.");
+                    return;
+                }
+                for (int i = 0; i < deptList.size(); i++) {
+                    System.out.println(" " + (i + 1) + ". " + deptList.get(i).getCode()
+                            + " - " + deptList.get(i).getName());
+                }
+                System.out.print("Select department number: ");
+                String deptText = readLine();
+                if (deptText == null) {
+                    return;
+                }
+                int deptIdx = Integer.parseInt(deptText.trim()) - 1;
+                if (deptIdx < 0 || deptIdx >= deptList.size()) {
+                    System.out.println("[ERROR] Invalid department selection.");
+                    return;
+                }
+                Department dept = deptList.get(deptIdx);
+                if ("2".equals(type)) {
+                    Instructor created = users.registerInstructor(
+                            member, userId, name, phone, password, dept);
+                    System.out.println("[SUCCESS] Registered Instructor: " + created.getUserId()
+                            + " (" + created.getEmail() + ")");
+                } else {
+                    System.out.print("Roles (comma-separated, e.g. ADVISOR,REGISTRAR): ");
+                    String rolesText = readLine();
+                    ArrayList<StaffRole> roles = new ArrayList<StaffRole>();
+                    if (rolesText != null && !rolesText.isEmpty()) {
+                        for (String part : rolesText.split(",")) {
+                            String val = part.trim().toUpperCase();
+                            if (!val.isEmpty()) {
+                                roles.add(StaffRole.valueOf(val));
+                            }
+                        }
+                    }
+                    AcademicStaff created = users.registerStaff(
+                            member, userId, name, phone, password, dept, roles);
+                    System.out.println("[SUCCESS] Registered Staff: " + created.getUserId()
+                            + " (" + created.getEmail() + ")");
+                }
+            }
+        } catch (NumberFormatException ex) {
+            System.out.println("[ERROR] Invalid numeric input.");
+        } catch (UnauthorizedActionException | IllegalArgumentException | DataAccessException ex) {
             System.out.println("[ERROR] " + ex.getMessage());
         }
     }

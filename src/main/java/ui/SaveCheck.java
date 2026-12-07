@@ -100,4 +100,18 @@ public final class SaveCheck {
             return false;
         }
     }
+
+    /** True when a user row with this ID exists in the database. */
+    public static boolean userExists(String userId) {
+        String sql = "SELECT 1 FROM users WHERE user_id = ?";
+        try (Connection connection = open();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            return false;
+        }
+    }
 }

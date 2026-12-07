@@ -223,10 +223,10 @@ public class StudentRegisterController {
             context.getRegistration().register(student, regSection, LocalDate.now());
             String code = regSection.getCourse().getCourseCode();
             if (SaveCheck.enrollmentSaved(student.getUserId(),
-                    regSection.getSectionId(), "ENROLLED")) {
+                    regSection.getSectionId(), "PENDING")) {
                 UiKit.showStatus(statusLabel, true,
-                        "Registered for " + code + " section "
-                                + regSection.getSectionNo() + ".");
+                        "Registration request submitted for " + code + " section "
+                                + regSection.getSectionNo() + ". Pending advisor approval.");
             } else {
                 UiKit.showStatus(statusLabel, false,
                         "The change was not saved. Try again — if it keeps "

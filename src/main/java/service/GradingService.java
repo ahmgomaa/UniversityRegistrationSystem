@@ -9,6 +9,7 @@ import model.Instructor;
 import model.Program;
 import model.Student;
 import model.enums.AcademicStatus;
+import model.enums.EnrollmentStatus;
 import model.enums.StaffRole;
 import model.exceptions.InvalidEnrollmentException;
 
@@ -103,7 +104,9 @@ public class GradingService {
         ArrayList<RosterEntry> roster = new ArrayList<RosterEntry>();
         for (Student s : studentRepository.findAll()) {
             for (Enrollment e : s.getAcademicRecord().getEnrollments()) {
-                if (e.getCourseSection().equals(section)) {
+                if (e.getCourseSection().equals(section)
+                        && e.getStatus() != EnrollmentStatus.PENDING
+                        && e.getStatus() != EnrollmentStatus.REJECTED) {
                     roster.add(new RosterEntry(s, e));
                 }
             }

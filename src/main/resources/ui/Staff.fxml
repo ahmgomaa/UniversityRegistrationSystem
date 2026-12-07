@@ -11,6 +11,8 @@
                 <Insets bottom="16" left="16" right="10" top="16" />
             </padding>
             <Button fx:id="navStudents" id="staff-nav-students" maxWidth="Infinity" mnemonicParsing="false" onAction="#onStudents" styleClass="nav-button" text="Students" />
+            <Button fx:id="navApprovals" id="staff-nav-approvals" maxWidth="Infinity" mnemonicParsing="false" onAction="#onApprovals" styleClass="nav-button" text="Approvals" />
+            <Button fx:id="navRegisterUser" id="staff-nav-register-user" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRegisterUser" styleClass="nav-button" text="Register User" />
             <Button fx:id="navStatus" id="staff-nav-status" maxWidth="Infinity" mnemonicParsing="false" onAction="#onStatus" styleClass="nav-button" text="Update Status" />
             <Button fx:id="navAdvisor" id="staff-nav-advisor" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAdvisor" styleClass="nav-button" text="Assign Advisor" />
             <Button fx:id="navRoster" id="staff-nav-roster" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRoster" styleClass="nav-button" text="Section Roster" />

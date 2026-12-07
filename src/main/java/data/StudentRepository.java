@@ -90,6 +90,68 @@ public class StudentRepository extends JdbcRepository<Student> {
         return findIn(findAll(), userId);
     }
 
+    public Student findByStudentNumber(String studentNumber) {
+        if (studentNumber == null) {
+            return null;
+        }
+        String clean = studentNumber.trim();
+        for (Student student : findAll()) {
+            if (student.getStudentNumber().equalsIgnoreCase(clean)) {
+                return student;
+            }
+        }
+        return null;
+    }
+
+    /** Inserts a new user and student row transactionally, keeping the cache in sync. */
+    public void add(Student student) {
+        boolean prevAutoCommit = true;
+        try {
+            prevAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try (PreparedStatement userPs = connection.prepareStatement(
+                    "INSERT INTO users (user_id, name, email, password_hash, phone, user_type) "
+                            + "VALUES (?, ?, ?, ?, ?, 'STUDENT')")) {
+                userPs.setString(1, student.getUserId());
+                userPs.setString(2, student.getName());
+                userPs.setString(3, student.getEmail());
+                userPs.setString(4, student.getPasswordHash());
+                userPs.setString(5, student.getPhoneNumber());
+                userPs.executeUpdate();
+            }
+            try (PreparedStatement stuPs = connection.prepareStatement(
+                    "INSERT INTO students (user_id, student_number, admission_year, "
+                            + "academic_status, program_id, advisor_id) VALUES (?, ?, ?, ?, ?, ?)")) {
+                stuPs.setString(1, student.getUserId());
+                stuPs.setString(2, student.getStudentNumber());
+                stuPs.setInt(3, student.getAdmissionYear());
+                stuPs.setString(4, student.getAcademicStatus().name());
+                stuPs.setInt(5, student.getProgram().getProgramId());
+                if (student.getAdvisor() != null) {
+                    stuPs.setString(6, student.getAdvisor().getUserId());
+                } else {
+                    stuPs.setNull(6, Types.VARCHAR);
+                }
+                stuPs.executeUpdate();
+            }
+            connection.commit();
+        } catch (SQLException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException ignored) {
+            }
+            throw new DataAccessException("Could not save new student", e);
+        } finally {
+            try {
+                connection.setAutoCommit(prevAutoCommit);
+            } catch (SQLException ignored) {
+            }
+        }
+        if (isLoaded()) {
+            findAll().add(student);
+        }
+    }
+
     /** Writes one student, the matching user row and all of the student's enrollments back. */
     public void save(Student student) {
         try {

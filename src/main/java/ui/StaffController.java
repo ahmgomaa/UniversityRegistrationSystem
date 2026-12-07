@@ -17,6 +17,12 @@ public class StaffController {
     private Button navStudents;
 
     @FXML
+    private Button navApprovals;
+
+    @FXML
+    private Button navRegisterUser;
+
+    @FXML
     private Button navStatus;
 
     @FXML
@@ -36,6 +42,8 @@ public class StaffController {
         this.app = app;
         this.staff = staff;
         navButtons.add(navStudents);
+        navButtons.add(navApprovals);
+        navButtons.add(navRegisterUser);
         navButtons.add(navStatus);
         navButtons.add(navAdvisor);
         navButtons.add(navRoster);
@@ -60,6 +68,16 @@ public class StaffController {
     @FXML
     private void onStudents() {
         showStudents();
+    }
+
+    @FXML
+    private void onApprovals() {
+        showApprovalsPane();
+    }
+
+    @FXML
+    private void onRegisterUser() {
+        showRegisterUserPane();
     }
 
     @FXML
@@ -107,6 +125,20 @@ public class StaffController {
     public void showRosterPane() {
         select(navRoster);
         Fxml<StaffRosterController> screen = Fxml.load("StaffRoster");
+        screen.getController().init(context, staff);
+        staffRoot.setCenter(screen.getRoot());
+    }
+
+    public void showApprovalsPane() {
+        select(navApprovals);
+        Fxml<StaffApprovalsController> screen = Fxml.load("StaffApprovals");
+        screen.getController().init(context, staff);
+        staffRoot.setCenter(screen.getRoot());
+    }
+
+    public void showRegisterUserPane() {
+        select(navRegisterUser);
+        Fxml<StaffRegisterUserController> screen = Fxml.load("StaffRegisterUser");
         screen.getController().init(context, staff);
         staffRoot.setCenter(screen.getRoot());
     }

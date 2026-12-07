@@ -74,24 +74,34 @@ public class StudentCoursesController {
             return;
         }
         Enrollment enrollment = enrollments.get(index);
-        if (enrollment.getStatus() != EnrollmentStatus.ENROLLED) {
+        EnrollmentStatus currentStatus = enrollment.getStatus();
+        if (currentStatus != EnrollmentStatus.ENROLLED
+                && currentStatus != EnrollmentStatus.PENDING) {
             UiKit.showStatus(statusLabel, false,
-                    "Only an active enrollment can be withdrawn.");
+                    "Only an active or pending enrollment can be withdrawn.");
             return;
         }
         String code = enrollment.getCourseSection().getCourse().getCourseCode();
         String name = enrollment.getCourseSection().getCourse().getCourseName();
-        if (!UiKit.confirm("Confirm withdrawal",
-                "Withdraw from " + code + " — " + name + ", Section "
+        String confirmTitle = currentStatus == EnrollmentStatus.PENDING
+                ? "Cancel registration request" : "Confirm withdrawal";
+        String confirmBody = currentStatus == EnrollmentStatus.PENDING
+                ? "Cancel your pending request for " + code + " — " + name
+                        + ", Section " + enrollment.getCourseSection().getSectionNo() + "?"
+                : "Withdraw from " + code + " — " + name + ", Section "
                         + enrollment.getCourseSection().getSectionNo()
-                        + "?\nYour seat is released. This cannot be undone from the app.")) {
+                        + "?\nYour seat is released. This cannot be undone from the app.";
+        if (!UiKit.confirm(confirmTitle, confirmBody)) {
             return;
         }
         try {
             context.getRegistration().withdraw(student, enrollment, LocalDate.now());
             if (SaveCheck.enrollmentSaved(student.getUserId(),
                     enrollment.getCourseSection().getSectionId(), "WITHDRAWN")) {
-                show("Withdrawn from " + code + ". Your seat has been released.", true);
+                String okMsg = currentStatus == EnrollmentStatus.PENDING
+                        ? "Cancelled pending registration request for " + code + "."
+                        : "Withdrawn from " + code + ". Your seat has been released.";
+                show(okMsg, true);
             } else {
                 show("The change was not saved. Try again — if it keeps "
                         + "failing, restart the app or contact the registrar.", false);

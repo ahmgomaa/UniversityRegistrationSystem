@@ -114,9 +114,10 @@ public class InstructorController {
         int graded = 0;
         int pending = 0;
         for (RosterEntry entry : roster) {
-            if (entry.getEnrollment().getStatus() == EnrollmentStatus.ENROLLED) {
+            EnrollmentStatus st = entry.getEnrollment().getStatus();
+            if (st == EnrollmentStatus.ENROLLED) {
                 pending++;
-            } else {
+            } else if (st == EnrollmentStatus.COMPLETED) {
                 graded++;
             }
         }
@@ -157,8 +158,13 @@ public class InstructorController {
         formCard.setVisible(!graded);
         formCard.setManaged(!graded);
         if (graded) {
-            doneLabel.setText(student.getName() + " is already graded: "
-                    + enrollment.getGrade() + ". Nothing to record.");
+            if (enrollment.getStatus() == EnrollmentStatus.WITHDRAWN) {
+                doneLabel.setText(student.getName()
+                        + " withdrew from this section. Nothing to record.");
+            } else {
+                doneLabel.setText(student.getName() + " is already graded: "
+                        + enrollment.getGrade() + ". Nothing to record.");
+            }
         } else {
             whoLabel.setText("Grade for " + student.getName()
                     + " (" + student.getUserId() + ") in "

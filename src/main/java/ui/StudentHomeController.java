@@ -60,16 +60,18 @@ public class StudentHomeController {
         unreadValue.getStyleClass().add(unread > 0 ? "orange-text" : "gray-text");
 
         coursesList.setSelectable(false);
-        coursesList.setColumns(new String[] {"CODE", "COURSE", "SECTION", "CREDITS"},
-                new double[] {2, 6, 2, 2});
+        coursesList.setColumns(new String[] {"CODE", "COURSE", "SECTION", "CREDITS", "STATUS"},
+                new double[] {2, 5, 1.5, 1.5, 2});
         int shown = 0;
         for (Enrollment enrollment : student.getAcademicRecord().getEnrollments()) {
-            if (enrollment.getStatus() == EnrollmentStatus.ENROLLED) {
+            if (enrollment.getStatus() == EnrollmentStatus.ENROLLED
+                    || enrollment.getStatus() == EnrollmentStatus.PENDING) {
                 CourseSection section = enrollment.getCourseSection();
                 coursesList.addRow(new String[] {section.getCourse().getCourseCode(),
                         section.getCourse().getCourseName(),
                         String.valueOf(section.getSectionNo()),
-                        String.valueOf(section.getCourse().getCreditHours())});
+                        String.valueOf(section.getCourse().getCreditHours()),
+                        enrollment.getStatus().toString()});
                 shown++;
             }
         }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="ui.StaffApprovalsController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <Label styleClass="title" text="Course registration approvals" />
+    <Label styleClass="section-label" text="PENDING REQUESTS (ADVISOR ONLY)" />
+    <ScrollPane fx:id="requestsListScroll" id="staff-approvals-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="140" prefHeight="240" styleClass="row-table" VBox.vgrow="ALWAYS" />
+    <TextField fx:id="reasonField" id="staff-reject-reason" promptText="Rejection reason (optional)" maxWidth="Infinity" />
+    <HBox spacing="12">
+        <Button fx:id="approveButton" id="staff-approve-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onApprove" styleClass="primary-button" text="Approve Selected" HBox.hgrow="ALWAYS" />
+        <Button fx:id="rejectButton" id="staff-reject-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onReject" styleClass="plain-button" text="Reject Selected" HBox.hgrow="ALWAYS" />
+    </HBox>
+    <Label fx:id="statusLabel" maxWidth="Infinity" wrapText="true" />
+</VBox>

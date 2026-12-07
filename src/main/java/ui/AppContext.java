@@ -1,6 +1,8 @@
 package ui;
 
+import data.DepartmentRepository;
 import data.InstructorRepository;
+import data.ProgramRepository;
 import data.SectionRepository;
 import data.SemesterRepository;
 import data.StaffRepository;
@@ -10,6 +12,7 @@ import service.GraduationService;
 import service.InAppNotificationService;
 import service.RegistrationService;
 import service.ReportService;
+import service.UserService;
 
 /**
  * Holds the objects the whole UI shares: the repositories and the services.
@@ -18,6 +21,8 @@ import service.ReportService;
  */
 public class AppContext {
 
+    private final DepartmentRepository departments;
+    private final ProgramRepository programs;
     private final StudentRepository students;
     private final InstructorRepository instructors;
     private final StaffRepository staff;
@@ -28,12 +33,17 @@ public class AppContext {
     private final GradingService grading;
     private final GraduationService graduation;
     private final ReportService reports;
+    private final UserService users;
 
-    public AppContext(StudentRepository students, InstructorRepository instructors,
+    public AppContext(DepartmentRepository departments, ProgramRepository programs,
+                      StudentRepository students, InstructorRepository instructors,
                       StaffRepository staff, SectionRepository sections,
                       SemesterRepository semesters, InAppNotificationService notifications,
                       RegistrationService registration, GradingService grading,
-                      GraduationService graduation, ReportService reports) {
+                      GraduationService graduation, ReportService reports,
+                      UserService users) {
+        this.departments = departments;
+        this.programs = programs;
         this.students = students;
         this.instructors = instructors;
         this.staff = staff;
@@ -44,6 +54,15 @@ public class AppContext {
         this.grading = grading;
         this.graduation = graduation;
         this.reports = reports;
+        this.users = users;
+    }
+
+    public DepartmentRepository getDepartments() {
+        return departments;
+    }
+
+    public ProgramRepository getPrograms() {
+        return programs;
     }
 
     public StudentRepository getStudents() {
@@ -84,5 +103,9 @@ public class AppContext {
 
     public ReportService getReports() {
         return reports;
+    }
+
+    public UserService getUsers() {
+        return users;
     }
 }
