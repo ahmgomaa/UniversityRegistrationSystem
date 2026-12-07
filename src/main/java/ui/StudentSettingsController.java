@@ -30,7 +30,7 @@ public class StudentSettingsController {
     private void onChange() {
         try {
             student.changePassword(oldField.getText(), newField.getText());
-            context.getStore().save();
+            context.getStudents().save(student);
             if (SaveCheck.passwordSaved(student.getUserId(),
                     student.getPasswordHash())) {
                 UiKit.showStatus(statusLabel, true, "Password updated.");

@@ -8,7 +8,7 @@ import model.CourseSection;
 import model.Enrollment;
 import model.Student;
 import model.enums.EnrollmentStatus;
-import service.RegistrationException;
+import model.exceptions.RegistrationException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

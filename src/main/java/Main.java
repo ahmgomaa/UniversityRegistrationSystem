@@ -1,6 +1,13 @@
-import data.DataStore;
+import data.CourseRepository;
+import data.DepartmentRepository;
+import data.InstructorRepository;
+import data.NotificationRepository;
+import data.ProgramRepository;
+import data.SectionRepository;
+import data.SemesterRepository;
+import data.StaffRepository;
+import data.StudentRepository;
 import db.DatabaseConnection;
-import db.SchemaInitializer;
 import service.GraduationService;
 import service.GradingService;
 import service.InAppNotificationService;
@@ -8,55 +15,52 @@ import service.RegistrationService;
 import service.ReportService;
 
 import java.sql.Connection;
-import java.sql.SQLException;
 
 public class Main {
 
     public static void main(String[] args) {
-        DatabaseConnection db = DatabaseConnection.fromProperties();
         Connection connection;
         try {
-            connection = db.getConnection();
-        } catch (SQLException e) {
-            connection = openWithDatabaseCreation(db);
-            if (connection == null) {
-                return;
-            }
+            connection = DatabaseConnection.open();
+        } catch (Exception e) {
+            System.out.println("[ERROR] Cannot connect to MySQL: " + e.getMessage());
+            System.out.println("Check the settings in src/main/resources/db.properties");
+            return;
         }
 
         try {
-            SchemaInitializer.ensureSchema(connection);
             start(connection);
         } catch (Exception e) {
             System.out.println("[ERROR] " + e.getMessage());
         }
     }
 
-    private static Connection openWithDatabaseCreation(DatabaseConnection db) {
-        try {
-            db.createDatabase();
-            return db.getConnection();
-        } catch (SQLException e) {
-            System.out.println("[ERROR] Cannot connect to MySQL: " + e.getMessage());
-            System.out.println("Check the settings in src/main/resources/db.properties");
-            return null;
-        }
-    }
-
     private static void start(Connection connection) throws Exception {
-        DataStore store = new DataStore(connection);
-        store.load();
+        // The repositories read from MySQL on first use, so nothing is loaded here.
+        DepartmentRepository departments = new DepartmentRepository(connection);
+        CourseRepository courses = new CourseRepository(connection, departments);
+        ProgramRepository programs = new ProgramRepository(connection, departments, courses);
+        SemesterRepository semesters = new SemesterRepository(connection);
+        InstructorRepository instructors = new InstructorRepository(connection, departments);
+        StaffRepository staff = new StaffRepository(connection, departments);
+        SectionRepository sections =
+                new SectionRepository(connection, courses, instructors, semesters);
+        StudentRepository students =
+                new StudentRepository(connection, programs, staff, sections);
+        NotificationRepository notificationRows =
+                new NotificationRepository(connection, students, instructors, staff);
 
         InAppNotificationService notifications =
-                new InAppNotificationService(store.getNotifications());
+                new InAppNotificationService(notificationRows);
         RegistrationService registration =
-                new RegistrationService(notifications, store);
+                new RegistrationService(notifications, students);
         GradingService grading =
-                new GradingService(notifications, store);
+                new GradingService(notifications, students);
         GraduationService graduation = new GraduationService();
         ReportService reports = new ReportService();
 
-        ConsoleUI ui = new ConsoleUI(store, registration, grading, graduation, reports, notifications);
+        ConsoleUI ui = new ConsoleUI(students, instructors, staff, sections, semesters,
+                registration, grading, graduation, reports, notifications);
         ui.run();
         connection.close();
     }

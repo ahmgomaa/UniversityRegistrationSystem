@@ -48,7 +48,7 @@ public class BrowseController {
     public void init(AppContext context, JavaFxApp app) {
         this.context = context;
         this.app = app;
-        ArrayList<Semester> semesters = context.getStore().getSemesters();
+        ArrayList<Semester> semesters = context.getSemesters().findAll();
         semesterBox.setItems(FXCollections.observableArrayList(semesters));
         if (!semesters.isEmpty()) {
             semesterBox.setValue(semesters.get(0));
@@ -73,7 +73,7 @@ public class BrowseController {
         Semester semester = semesterBox.getValue();
         ArrayList<CourseSection> sections = new ArrayList<>();
         if (semester != null) {
-            sections.addAll(context.getStore().getSectionsInSemester(semester));
+            sections.addAll(context.getSections().findBySemester(semester));
         }
 
         table.getChildren().setAll(headerRow);
@@ -138,7 +138,7 @@ public class BrowseController {
 
     public static int seatsLeft(AppContext context, CourseSection section) {
         int taken = 0;
-        for (model.Student student : context.getStore().getStudents()) {
+        for (model.Student student : context.getStudents().findAll()) {
             for (model.Enrollment enrollment
                     : student.getAcademicRecord().getEnrollments()) {
                 if (enrollment.getCourseSection().equals(section)

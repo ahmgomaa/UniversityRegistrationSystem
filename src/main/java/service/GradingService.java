@@ -1,5 +1,6 @@
 package service;
 
+import data.StudentRepository;
 import model.AcademicStaff;
 import model.CourseSection;
 import model.Enrollment;
@@ -10,17 +11,15 @@ import model.Student;
 import model.enums.AcademicStatus;
 import model.enums.StaffRole;
 import model.exceptions.InvalidEnrollmentException;
-import port.NotificationService;
-import port.StudentRepository;
 
 import java.util.ArrayList;
 
 public class GradingService {
 
-    private final NotificationService notificationService;
+    private final InAppNotificationService notificationService;
     private final StudentRepository studentRepository;
 
-    public GradingService(NotificationService notificationService,
+    public GradingService(InAppNotificationService notificationService,
                           StudentRepository studentRepository) {
         this.notificationService = notificationService;
         this.studentRepository = studentRepository;
@@ -53,12 +52,11 @@ public class GradingService {
         if (!student.getAcademicRecord().contains(enrollment)) {
             throw new IllegalArgumentException("Enrollment does not belong to this student");
         }
-                    try {
-
-                            enrollment.complete(new Grade(score));
-                    } catch (InvalidEnrollmentException e) {
-                        throw new RuntimeException(e);
-                    }
+        try {
+            enrollment.complete(new Grade(score));
+        } catch (InvalidEnrollmentException e) {
+            throw new RuntimeException(e);
+        }
         studentRepository.save(student);
         notificationService.notify(student,
                 "Grade recorded for "

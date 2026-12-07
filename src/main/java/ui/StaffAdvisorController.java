@@ -26,12 +26,12 @@ public class StaffAdvisorController {
     public void init(AppContext context, Student selected) {
         this.context = context;
         studentBox.setItems(FXCollections.observableArrayList(
-                context.getStore().getStudents()));
+                context.getStudents().findAll()));
         if (selected != null) {
             studentBox.setValue(selected);
         }
         ArrayList<AcademicStaff> advisors = new ArrayList<>();
-        for (AcademicStaff member : context.getStore().getStaff()) {
+        for (AcademicStaff member : context.getStaff().findAll()) {
             if (member.hasRole(StaffRole.ADVISOR)) {
                 advisors.add(member);
             }
@@ -49,7 +49,7 @@ public class StaffAdvisorController {
         }
         try {
             student.assignAdvisor(advisor);
-            context.getStore().save();
+            context.getStudents().save(student);
             if (SaveCheck.studentSaved(student.getUserId(),
                     student.getAcademicStatus().name(), advisor.getUserId())) {
                 UiKit.showStatus(statusLabel, true, "Assigned " + advisor.getName()

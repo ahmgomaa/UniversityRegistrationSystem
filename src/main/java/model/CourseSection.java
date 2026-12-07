@@ -73,6 +73,13 @@ public class CourseSection {
         return new ArrayList<>(meetings);
     }
 
+    public void addMeeting(MeetingTime meeting) {
+        if (meeting == null) {
+            throw new IllegalArgumentException("Meeting time must not be null");
+        }
+        meetings.add(meeting);
+    }
+
     public boolean conflictsWith(CourseSection otherSection) {
         if (otherSection == null) {
             throw new IllegalArgumentException("Section cannot be null");

@@ -101,6 +101,20 @@ public class Program {
         return new ArrayList<>(electiveCourses);
     }
 
+    public void addRequiredCourse(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Course must not be null");
+        }
+        requiredCourses.add(course);
+    }
+
+    public void addElectiveCourse(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Course must not be null");
+        }
+        electiveCourses.add(course);
+    }
+
     public int getElectiveCredits() {
         return electiveCredits;
     }

@@ -23,13 +23,15 @@ CREATE TABLE programs (
     probation_max_credits INT NOT NULL,
     probation_cgpa DOUBLE NOT NULL,
     number_of_levels INT NOT NULL,
+    CHECK (min_cgpa BETWEEN 0 AND 4),
+    CHECK (probation_cgpa BETWEEN 0 AND 4),
     FOREIGN KEY (dept_code) REFERENCES departments(dept_code)
 );
 
 CREATE TABLE courses (
     course_code VARCHAR(10) PRIMARY KEY,
     course_name VARCHAR(100) NOT NULL,
-    credit_hours INT NOT NULL,
+    credit_hours INT NOT NULL CHECK (credit_hours > 0),
     dept_code VARCHAR(10) NOT NULL,
     FOREIGN KEY (dept_code) REFERENCES departments(dept_code)
 );
@@ -68,7 +70,7 @@ CREATE TABLE students (
     advisor_id VARCHAR(20) NULL,
     FOREIGN KEY (user_id) REFERENCES users(user_id),
     FOREIGN KEY (program_id) REFERENCES programs(program_id),
-    FOREIGN KEY (advisor_id) REFERENCES users(user_id)
+    FOREIGN KEY (advisor_id) REFERENCES staff_members(user_id)
 );
 
 CREATE TABLE semesters (
@@ -79,7 +81,9 @@ CREATE TABLE semesters (
     end_date DATE NOT NULL,
     withdrawal_deadline DATE NOT NULL,
     registration_start DATE NOT NULL,
-    registration_end DATE NOT NULL
+    registration_end DATE NOT NULL,
+    UNIQUE (term, year),
+    CHECK (end_date > start_date)
 );
 
 CREATE TABLE course_sections (
@@ -88,9 +92,10 @@ CREATE TABLE course_sections (
     instructor_id VARCHAR(20) NOT NULL,
     semester_id VARCHAR(20) NOT NULL,
     section_no VARCHAR(5) NOT NULL,
-    capacity INT NOT NULL,
+    capacity INT NOT NULL CHECK (capacity > 0),
+    UNIQUE (course_code, semester_id, section_no),
     FOREIGN KEY (course_code) REFERENCES courses(course_code),
-    FOREIGN KEY (instructor_id) REFERENCES users(user_id),
+    FOREIGN KEY (instructor_id) REFERENCES staff_members(user_id),
     FOREIGN KEY (semester_id) REFERENCES semesters(semester_id)
 );
 
@@ -101,6 +106,7 @@ CREATE TABLE meeting_times (
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
     room VARCHAR(20) NOT NULL,
+    CHECK (end_time > start_time),
     FOREIGN KEY (section_id) REFERENCES course_sections(section_id)
 );
 
@@ -109,11 +115,11 @@ CREATE TABLE enrollments (
     user_id VARCHAR(20) NOT NULL,
     section_id VARCHAR(30) NOT NULL,
     status ENUM('ENROLLED','WITHDRAWN','COMPLETED') NOT NULL,
-    score INT NULL,
+    score INT NULL CHECK (score BETWEEN 0 AND 100),
     enrolled_on DATE NOT NULL,
     withdrawn_on DATE NULL,
     UNIQUE (user_id, section_id),
-    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (user_id) REFERENCES students(user_id),
     FOREIGN KEY (section_id) REFERENCES course_sections(section_id)
 );
 

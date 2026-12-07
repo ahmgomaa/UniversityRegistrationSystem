@@ -26,7 +26,7 @@ public class StaffStatusController {
         this.context = context;
         this.staff = staff;
         studentBox.setItems(FXCollections.observableArrayList(
-                context.getStore().getStudents()));
+                context.getStudents().findAll()));
         if (selected != null) {
             studentBox.setValue(selected);
         }
@@ -43,7 +43,7 @@ public class StaffStatusController {
         }
         try {
             student.updateAcademicStatus(staff, newStatus);
-            context.getStore().save();
+            context.getStudents().save(student);
             String advisorId = student.getAdvisor() == null
                     ? null : student.getAdvisor().getUserId();
             if (SaveCheck.studentSaved(student.getUserId(),
@@ -55,7 +55,7 @@ public class StaffStatusController {
                         "The change was not saved. Try again — if it keeps "
                                 + "failing, restart the app or contact the registrar.");
             }
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException | model.exceptions.UnauthorizedActionException ex) {
             UiKit.showStatus(statusLabel, false, ex.getMessage());
         }
     }
