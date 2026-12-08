@@ -21,10 +21,13 @@
         </VBox>
     </HBox>
     <ScrollPane fx:id="studentsListScroll" id="staff-students-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="120" prefHeight="220" styleClass="row-table" VBox.vgrow="ALWAYS" />
-    <Label fx:id="detailLabel" minHeight="-Infinity" managed="false" maxWidth="Infinity" styleClass="card" visible="false" wrapText="true" />
-    <VBox fx:id="actionsBox" managed="false" spacing="12" visible="false">
+    <Label fx:id="detailLabel" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="card" visible="false" wrapText="true" />
+    <VBox fx:id="actionsBox" managed="false" spacing="10" visible="false">
         <Label fx:id="actionsLabel" styleClass="section-label" />
-        <Button id="staff-student-status-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onStatus" styleClass="plain-button" text="Update Status" />
-        <Button id="staff-student-advisor-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAdvisor" styleClass="plain-button" text="Assign Advisor" />
+        <HBox spacing="12">
+            <Button id="staff-student-status-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onStatus" styleClass="plain-button" text="Update Status" HBox.hgrow="ALWAYS" />
+            <Button id="staff-student-advisor-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAdvisor" styleClass="plain-button" text="Assign Advisor" HBox.hgrow="ALWAYS" />
+        </HBox>
     </VBox>
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
 </VBox>

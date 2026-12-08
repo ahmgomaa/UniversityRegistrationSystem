@@ -1,9 +1,9 @@
-CREATE TABLE departments (
+CREATE TABLE IF NOT EXISTS departments (
     dept_code VARCHAR(10) PRIMARY KEY,
     dept_name VARCHAR(100) NOT NULL
 );
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     user_id VARCHAR(20) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(120) NOT NULL UNIQUE,
@@ -12,7 +12,7 @@ CREATE TABLE users (
     user_type ENUM('STUDENT','INSTRUCTOR','STAFF') NOT NULL
 );
 
-CREATE TABLE programs (
+CREATE TABLE IF NOT EXISTS programs (
     program_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
     dept_code VARCHAR(10) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE programs (
     FOREIGN KEY (dept_code) REFERENCES departments(dept_code)
 );
 
-CREATE TABLE courses (
+CREATE TABLE IF NOT EXISTS courses (
     course_code VARCHAR(10) PRIMARY KEY,
     course_name VARCHAR(100) NOT NULL,
     credit_hours INT NOT NULL CHECK (credit_hours > 0),
@@ -36,7 +36,7 @@ CREATE TABLE courses (
     FOREIGN KEY (dept_code) REFERENCES departments(dept_code)
 );
 
-CREATE TABLE course_prerequisites (
+CREATE TABLE IF NOT EXISTS course_prerequisites (
     course_code VARCHAR(10) NOT NULL,
     prerequisite_code VARCHAR(10) NOT NULL,
     PRIMARY KEY (course_code, prerequisite_code),
@@ -44,7 +44,7 @@ CREATE TABLE course_prerequisites (
     FOREIGN KEY (prerequisite_code) REFERENCES courses(course_code)
 );
 
-CREATE TABLE program_courses (
+CREATE TABLE IF NOT EXISTS program_courses (
     program_id INT NOT NULL,
     course_code VARCHAR(10) NOT NULL,
     course_kind ENUM('REQUIRED','ELECTIVE') NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE program_courses (
     FOREIGN KEY (course_code) REFERENCES courses(course_code)
 );
 
-CREATE TABLE staff_members (
+CREATE TABLE IF NOT EXISTS staff_members (
     user_id VARCHAR(20) PRIMARY KEY,
     dept_code VARCHAR(10) NOT NULL,
     roles VARCHAR(60) NOT NULL DEFAULT '',
@@ -61,7 +61,7 @@ CREATE TABLE staff_members (
     FOREIGN KEY (dept_code) REFERENCES departments(dept_code)
 );
 
-CREATE TABLE students (
+CREATE TABLE IF NOT EXISTS students (
     user_id VARCHAR(20) PRIMARY KEY,
     student_number VARCHAR(20) NOT NULL UNIQUE,
     admission_year INT NOT NULL,
@@ -73,7 +73,7 @@ CREATE TABLE students (
     FOREIGN KEY (advisor_id) REFERENCES staff_members(user_id)
 );
 
-CREATE TABLE semesters (
+CREATE TABLE IF NOT EXISTS semesters (
     semester_id VARCHAR(20) PRIMARY KEY,
     term ENUM('SPRING','SUMMER','FALL') NOT NULL,
     year INT NOT NULL,
@@ -86,7 +86,7 @@ CREATE TABLE semesters (
     CHECK (end_date > start_date)
 );
 
-CREATE TABLE course_sections (
+CREATE TABLE IF NOT EXISTS course_sections (
     section_id VARCHAR(30) PRIMARY KEY,
     course_code VARCHAR(10) NOT NULL,
     instructor_id VARCHAR(20) NOT NULL,
@@ -99,18 +99,19 @@ CREATE TABLE course_sections (
     FOREIGN KEY (semester_id) REFERENCES semesters(semester_id)
 );
 
-CREATE TABLE meeting_times (
+CREATE TABLE IF NOT EXISTS meeting_times (
     meeting_id INT PRIMARY KEY AUTO_INCREMENT,
     section_id VARCHAR(30) NOT NULL,
     meeting_day ENUM('MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY') NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
     room VARCHAR(20) NOT NULL,
+    UNIQUE (section_id, meeting_day, start_time),
     CHECK (end_time > start_time),
     FOREIGN KEY (section_id) REFERENCES course_sections(section_id)
 );
 
-CREATE TABLE enrollments (
+CREATE TABLE IF NOT EXISTS enrollments (
     enrollment_id INT PRIMARY KEY AUTO_INCREMENT,
     user_id VARCHAR(20) NOT NULL,
     section_id VARCHAR(30) NOT NULL,
@@ -123,7 +124,7 @@ CREATE TABLE enrollments (
     FOREIGN KEY (section_id) REFERENCES course_sections(section_id)
 );
 
-CREATE TABLE notifications (
+CREATE TABLE IF NOT EXISTS notifications (
     notification_id INT PRIMARY KEY AUTO_INCREMENT,
     recipient_id VARCHAR(20) NOT NULL,
     message VARCHAR(255) NOT NULL,

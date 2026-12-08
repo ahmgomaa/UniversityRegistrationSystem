@@ -36,6 +36,7 @@ public class StudentController {
     private AppContext context;
     private JavaFxApp app;
     private Student student;
+    private Button activeNav;
     private final ArrayList<Button> navButtons = new ArrayList<>();
 
     public void init(AppContext context, JavaFxApp app, Student student) {
@@ -56,7 +57,10 @@ public class StudentController {
         for (Button button : navButtons) {
             button.getStyleClass().remove("nav-button-selected");
         }
-        selected.getStyleClass().add("nav-button-selected");
+        if (selected != null) {
+            selected.getStyleClass().add("nav-button-selected");
+            activeNav = selected;
+        }
     }
 
     @FXML
@@ -100,51 +104,72 @@ public class StudentController {
     }
 
     public void showHome() {
-        select(navHome);
-        Fxml<StudentHomeController> screen = Fxml.load("StudentHome");
-        screen.getController().init(context, student, this);
-        studentRoot.setCenter(screen.getRoot());
+        navigate(navHome, () -> {
+            Fxml<StudentHomeController> screen = Fxml.load("StudentHome");
+            screen.getController().init(context, student, this);
+            studentRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showCourses() {
-        select(navCourses);
-        Fxml<StudentCoursesController> screen = Fxml.load("StudentCourses");
-        screen.getController().init(context, student);
-        studentRoot.setCenter(screen.getRoot());
+        navigate(navCourses, () -> {
+            Fxml<StudentCoursesController> screen = Fxml.load("StudentCourses");
+            screen.getController().init(context, student);
+            studentRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showRegister() {
-        select(navRegister);
-        Fxml<StudentRegisterController> screen = Fxml.load("StudentRegister");
-        screen.getController().init(context, student, this);
-        studentRoot.setCenter(screen.getRoot());
+        navigate(navRegister, () -> {
+            Fxml<StudentRegisterController> screen = Fxml.load("StudentRegister");
+            screen.getController().init(context, student, this);
+            studentRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showTranscript() {
-        select(navTranscript);
-        Fxml<StudentTranscriptController> screen = Fxml.load("StudentTranscript");
-        screen.getController().init(context, student);
-        studentRoot.setCenter(screen.getRoot());
+        navigate(navTranscript, () -> {
+            Fxml<StudentTranscriptController> screen = Fxml.load("StudentTranscript");
+            screen.getController().init(context, student);
+            studentRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showGraduation() {
-        select(navGraduation);
-        Fxml<StudentGraduationController> screen = Fxml.load("StudentGraduation");
-        screen.getController().init(student, context);
-        studentRoot.setCenter(screen.getRoot());
+        navigate(navGraduation, () -> {
+            Fxml<StudentGraduationController> screen = Fxml.load("StudentGraduation");
+            screen.getController().init(student, context);
+            studentRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showNotifications() {
-        select(navNotifications);
-        Fxml<StudentNotificationsController> screen = Fxml.load("StudentNotifications");
-        screen.getController().init(context, student);
-        studentRoot.setCenter(screen.getRoot());
+        navigate(navNotifications, () -> {
+            Fxml<StudentNotificationsController> screen = Fxml.load("StudentNotifications");
+            screen.getController().init(context, student);
+            studentRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showSettings() {
-        select(navSettings);
-        Fxml<StudentSettingsController> screen = Fxml.load("StudentSettings");
-        screen.getController().init(context, app, student);
-        studentRoot.setCenter(screen.getRoot());
+        navigate(navSettings, () -> {
+            Fxml<StudentSettingsController> screen = Fxml.load("StudentSettings");
+            screen.getController().init(context, app, student);
+            studentRoot.setCenter(screen.getRoot());
+        });
+    }
+
+    private void navigate(Button targetNav, Runnable loader) {
+        Button previous = activeNav;
+        try {
+            select(targetNav);
+            loader.run();
+        } catch (Exception ex) {
+            select(previous);
+            if (studentRoot.getCenter() == null) {
+                throw new IllegalStateException(UiKit.friendlyError(ex), ex);
+            }
+            UiKit.error("Cannot open page", UiKit.friendlyError(ex));
+        }
     }
 }

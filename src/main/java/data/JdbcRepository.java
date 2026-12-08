@@ -1,5 +1,7 @@
 package data;
 
+import db.DatabaseConnection;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -34,7 +36,12 @@ public abstract class JdbcRepository<T> {
             try {
                 items = load();
             } catch (SQLException e) {
-                throw new DataAccessException("Could not load data from the database", e);
+                throw new DataAccessException(DatabaseConnection.describeError(e), e);
+            } catch (DataAccessException e) {
+                throw e;
+            } catch (RuntimeException e) {
+                throw new DataAccessException(
+                        "Invalid record found in the database: " + e.getMessage(), e);
             }
         }
         return items;

@@ -21,17 +21,20 @@
         </VBox>
     </HBox>
     <Label styleClass="section-label" text="SEMESTER" />
-    <ComboBox fx:id="semesterBox" maxWidth="Infinity" onAction="#onSemesterChosen" />
+    <ComboBox fx:id="semesterBox" id="browse-semester-box" maxWidth="Infinity" onAction="#onSemesterChosen" />
     <Label styleClass="section-label" text="SECTIONS" />
-    <VBox fx:id="table" styleClass="inset-card">
-        <HBox fx:id="headerRow" alignment="CENTER_LEFT" spacing="12" styleClass="table-header-row">
-            <Label minWidth="330" prefWidth="330" styleClass="column-header" text="COURSE" />
-            <Label minWidth="70" prefWidth="70" styleClass="column-header" text="SEC" />
-            <Label minWidth="190" prefWidth="190" styleClass="column-header" text="INSTRUCTOR" />
-            <Label minWidth="330" prefWidth="330" styleClass="column-header" text="SCHEDULE" />
-            <Label minWidth="90" prefWidth="90" styleClass="column-header" text="SEATS" />
-            <Label minWidth="90" prefWidth="90" styleClass="column-header" text="STATUS" />
-        </HBox>
-    </VBox>
-    <Button mnemonicParsing="false" onAction="#onBack" styleClass="plain-button" text="Back to Sign In" maxWidth="Infinity" />
+    <ScrollPane fitToWidth="true" hbarPolicy="AS_NEEDED" minHeight="160" prefHeight="260" styleClass="row-table" VBox.vgrow="ALWAYS">
+        <VBox fx:id="table" styleClass="inset-card">
+            <HBox fx:id="headerRow" alignment="CENTER_LEFT" spacing="12" styleClass="table-header-row">
+                <Label maxWidth="Infinity" minWidth="240" prefWidth="240" styleClass="column-header" text="COURSE" HBox.hgrow="ALWAYS" />
+                <Label minWidth="55" prefWidth="55" styleClass="column-header" text="SEC" />
+                <Label minWidth="140" prefWidth="140" styleClass="column-header" text="INSTRUCTOR" />
+                <Label maxWidth="Infinity" minWidth="260" prefWidth="260" styleClass="column-header" text="SCHEDULE" HBox.hgrow="ALWAYS" />
+                <Label minWidth="75" prefWidth="75" styleClass="column-header" text="SEATS" />
+                <Label minWidth="75" prefWidth="75" styleClass="column-header" text="STATUS" />
+            </HBox>
+        </VBox>
+    </ScrollPane>
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+    <Button id="browse-back-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onBack" styleClass="plain-button" text="Back to Sign In" />
 </VBox>

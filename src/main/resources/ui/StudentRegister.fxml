@@ -16,25 +16,25 @@
         <ComboBox fx:id="semesterBox" id="register-semester-box" maxWidth="Infinity" />
         <Button id="register-continue-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSemesterContinue" styleClass="primary-button" text="Continue" />
     </VBox>
-    <VBox fx:id="sectionPane" managed="false" spacing="12" visible="false">
+    <VBox fx:id="sectionPane" managed="false" spacing="12" visible="false" VBox.vgrow="ALWAYS">
         <Label fx:id="sectionsLabel" styleClass="section-label" text="SECTIONS" />
-        <ScrollPane fx:id="sectionsListScroll" id="register-sections-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="120" prefHeight="220" styleClass="row-table" />
+        <ScrollPane fx:id="sectionsListScroll" id="register-sections-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="140" prefHeight="240" styleClass="row-table" VBox.vgrow="ALWAYS" />
         <Button id="register-section-continue-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSectionContinue" styleClass="primary-button" text="Continue" />
         <Button id="register-back-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onBackToSemester" styleClass="plain-button" text="Back" />
     </VBox>
     <VBox fx:id="confirmPane" managed="false" spacing="12" visible="false">
         <Label fx:id="confirmLabel" styleClass="section-label" text="CONFIRM REGISTRATION" />
         <VBox spacing="10" styleClass="card">
-            <Label fx:id="detailCourse" />
-            <Label fx:id="detailSection" />
-            <Label fx:id="detailInstructor" />
-            <Label fx:id="detailSchedule" />
-            <Label fx:id="detailSeats" />
+            <Label fx:id="detailCourse" styleClass="bold-text" wrapText="true" />
+            <Label fx:id="detailSection" wrapText="true" />
+            <Label fx:id="detailInstructor" wrapText="true" />
+            <Label fx:id="detailSchedule" wrapText="true" />
+            <Label fx:id="detailSeats" wrapText="true" />
         </VBox>
         <Button fx:id="confirmButton" id="register-confirm-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onConfirm" styleClass="primary-button" text="Submit registration request" />
         <Button fx:id="chooseAnotherButton" id="register-choose-another-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onBackToSection" styleClass="plain-button" text="Choose another section" />
         <Button fx:id="againButton" id="register-again-button" managed="false" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAgain" styleClass="primary-button" text="Register another course" visible="false" />
     </VBox>
-    <Label fx:id="statusLabel" maxWidth="Infinity" wrapText="true" />
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
     <Button id="register-home-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onHome" styleClass="plain-button" text="Back to Home" />
 </VBox>

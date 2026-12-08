@@ -1,14 +1,14 @@
 package ui;
 
+import data.DataAccessException;
 import javafx.fxml.FXML;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ScrollPane;
 import model.CourseSection;
 import model.Enrollment;
 import model.Student;
 import model.enums.EnrollmentStatus;
-
 
 public class StudentHomeController {
 
@@ -36,6 +36,9 @@ public class StudentHomeController {
     @FXML
     private ScrollPane coursesListScroll;
 
+    @FXML
+    private Label statusLabel;
+
     private RowTable coursesList;
 
     private StudentController parent;
@@ -43,20 +46,34 @@ public class StudentHomeController {
     public void init(AppContext context, Student student, StudentController parent) {
         coursesList = new RowTable(coursesListScroll);
         this.parent = parent;
+        UiKit.clearStatus(statusLabel);
 
-        int unread = context.getNotifications().getInbox(student).size();
+        int unread = 0;
+        try {
+            unread = context.getNotifications().getInbox(student).size();
+        } catch (DataAccessException | IllegalArgumentException ex) {
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        } catch (Exception ex) {
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        }
+
         double cgpa = student.getAcademicRecord().calculateCGPA();
         int earned = student.getAcademicRecord().getEarnedCredits();
         int required = student.getProgram().getTotalCreditsRequired();
+        String advisorText = student.getAdvisor() == null
+                ? "Unassigned" : student.getAdvisor().getName();
 
         titleLabel.setText("Welcome, " + student.getName());
         identityLabel.setText(student.getName() + "  •  " + student.getUserId()
                 + "  •  " + student.getProgram().getName());
-        standingLabel.setText("Academic status: " + student.getAcademicStatus());
+        standingLabel.setText("Academic status: " + student.getAcademicStatus()
+                + "  •  Level " + student.getLevel()
+                + "  •  Advisor: " + advisorText);
         cgpaValue.setText(UiKit.formatGpa(cgpa));
         creditsValue.setText(earned + " / " + required);
-        creditsProgress.setProgress(required == 0 ? 0 : (double) earned / required);
+        creditsProgress.setProgress(required == 0 ? 0 : Math.min(1.0, (double) earned / required));
         unreadValue.setText(String.valueOf(unread));
+        unreadValue.getStyleClass().removeAll("orange-text", "gray-text");
         unreadValue.getStyleClass().add(unread > 0 ? "orange-text" : "gray-text");
 
         coursesList.setSelectable(false);
@@ -76,13 +93,10 @@ public class StudentHomeController {
             }
         }
         if (shown == 0) {
-            coursesList.showEmpty("You are not registered in any course yet.");
+            coursesList.showEmpty("You have no active or pending courses this semester.");
         }
-        int tableRows = shown == 0 ? 1 : shown;
-        if (tableRows > 6) {
-            tableRows = 6;
-        }
-        double tableHeight = Math.max(120, 40 + 40 * tableRows);
+        int tableRows = shown == 0 ? 1 : Math.min(shown, 6);
+        double tableHeight = Math.max(120, 42 + 42 * tableRows);
         coursesListScroll.setPrefHeight(tableHeight);
         coursesListScroll.setMaxHeight(tableHeight);
     }

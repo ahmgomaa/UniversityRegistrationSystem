@@ -4,6 +4,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 
 import java.io.IOException;
+import java.net.URL;
 
 public final class Fxml<C> {
 
@@ -16,14 +17,19 @@ public final class Fxml<C> {
     }
 
     public static <C> Fxml<C> load(String name) {
-        FXMLLoader loader = new FXMLLoader(Fxml.class.getResource("/ui/" + name + ".fxml"));
+        String resourcePath = "/ui/" + name + ".fxml";
+        URL resource = Fxml.class.getResource(resourcePath);
+        if (resource == null) {
+            throw new IllegalStateException("Missing UI screen resource: " + resourcePath);
+        }
+        FXMLLoader loader = new FXMLLoader(resource);
         try {
             Parent root = loader.load();
             C controller = loader.getController();
             return new Fxml<C>(root, controller);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             throw new IllegalStateException(
-                    "Cannot load " + name + ".fxml: " + e.getMessage(), e);
+                    "Cannot load screen " + name + ".fxml: " + UiKit.friendlyError(e), e);
         }
     }
 

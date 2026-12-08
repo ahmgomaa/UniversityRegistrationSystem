@@ -1,22 +1,27 @@
 package ui;
 
+import data.DataAccessException;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import model.CourseSection;
 import model.Enrollment;
 import model.Instructor;
 import model.Student;
+import model.enums.AcademicStatus;
 import model.enums.EnrollmentStatus;
 import service.GradingService.RosterEntry;
 
 import java.util.ArrayList;
 
 public class InstructorController {
+
+    @FXML
+    private Label identityLabel;
 
     @FXML
     private Label studentsValue;
@@ -70,9 +75,15 @@ public class InstructorController {
         this.context = context;
         this.app = app;
         this.instructor = instructor;
+        UiKit.clearStatus(statusLabel);
 
-        rosterList.setColumns(new String[] {"STUDENT", "ID", "GRADE"},
-                new double[] {4, 2, 2});
+        if (identityLabel != null && instructor != null) {
+            identityLabel.setText(instructor.getName() + " (" + instructor.getUserId()
+                    + "  •  " + instructor.getDepartment().getName() + ")");
+        }
+
+        rosterList.setColumns(new String[] {"STUDENT", "ID", "GRADE / STATUS"},
+                new double[] {4, 2, 2.5});
         rosterList.setSelectionListener(new RowTable.SelectionListener() {
             @Override
             public void selected(int index) {
@@ -85,17 +96,37 @@ public class InstructorController {
             }
         });
 
-        ArrayList<CourseSection> mine = mySections();
-        updating = true;
-        sectionBox.setItems(FXCollections.observableArrayList(mine));
-        if (!mine.isEmpty()) {
-            section = mine.get(0);
-            sectionBox.setValue(section);
-            loadRoster();
+        try {
+            ArrayList<CourseSection> mine = mySections();
+            updating = true;
+            sectionBox.setItems(FXCollections.observableArrayList(mine));
+            if (!mine.isEmpty()) {
+                section = mine.get(0);
+                sectionBox.setValue(section);
+                loadRoster();
+            } else {
+                section = null;
+            }
+            updating = false;
+            showRoster();
+            showGradePane();
+            if (mine.isEmpty()) {
+                rosterPane.setVisible(true);
+                rosterPane.setManaged(true);
+                rosterList.clear();
+                rosterList.showEmpty("You do not have any assigned course sections yet.");
+            }
+        } catch (DataAccessException | IllegalArgumentException ex) {
+            updating = false;
+            showRoster();
+            showGradePane();
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        } catch (Exception ex) {
+            updating = false;
+            showRoster();
+            showGradePane();
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
-        updating = false;
-        showRoster();
-        showGradePane();
     }
 
     private ArrayList<CourseSection> mySections() {
@@ -139,7 +170,7 @@ public class InstructorController {
                     String.valueOf(student.getUserId()), grade});
         }
         if (roster.isEmpty()) {
-            rosterList.showEmpty("No students in this section yet.");
+            rosterList.showEmpty("No active or completed students in this section yet.");
         }
         updating = false;
     }
@@ -203,17 +234,28 @@ public class InstructorController {
         }
         try {
             roster = context.getGrading().getRoster(instructor, section);
-        } catch (IllegalArgumentException ex) {
-            UiKit.showStatus(statusLabel, false, ex.getMessage());
+        } catch (DataAccessException | IllegalArgumentException ex) {
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        } catch (Exception ex) {
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
     }
 
     private void recordGrade(String scoreText) {
+        if (selectedEntry == null || section == null) {
+            UiKit.showStatus(statusLabel, false, "Select an enrolled student from the roster first.");
+            return;
+        }
+        String trimmed = scoreText == null ? "" : scoreText.trim();
+        if (trimmed.isEmpty()) {
+            UiKit.showStatus(statusLabel, false, "Enter a numerical score between 0 and 100.");
+            return;
+        }
         int score;
         try {
-            score = Integer.parseInt(scoreText.trim());
+            score = Integer.parseInt(trimmed);
         } catch (NumberFormatException ex) {
-            UiKit.showStatus(statusLabel, false, "Score must be a number from 0 to 100.");
+            UiKit.showStatus(statusLabel, false, "Score must be a whole number from 0 to 100.");
             return;
         }
         if (score < 0 || score > 100) {
@@ -221,37 +263,49 @@ public class InstructorController {
             return;
         }
         Student gradedStudent = selectedEntry.getStudent();
+        Enrollment targetEnrollment = selectedEntry.getEnrollment();
+        if (targetEnrollment.getStatus() != EnrollmentStatus.ENROLLED) {
+            UiKit.showStatus(statusLabel, false, "Only an active ENROLLED student can be graded.");
+            return;
+        }
         if (!UiKit.confirm("Confirm grade",
                 "Record " + score + " for " + gradedStudent.getName() + " in "
                         + section.getCourse().getCourseCode()
                         + "?\nGrades cannot be edited in the app once recorded.")) {
             return;
         }
-        if (selectedEntry.getEnrollment().getStatus()
-                != EnrollmentStatus.ENROLLED) {
-            UiKit.showStatus(statusLabel, false,
-                    "Only an active enrollment can be graded.");
-            return;
-        }
+        AcademicStatus previousStanding = gradedStudent.getAcademicStatus();
         try {
-            context.getGrading().recordGrade(instructor, selectedEntry.getStudent(),
-                    selectedEntry.getEnrollment(), score);
-            Student student = selectedEntry.getStudent();
-            if (SaveCheck.gradeSaved(student.getUserId(),
+            context.getGrading().recordGrade(instructor, gradedStudent, targetEnrollment, score);
+            if (SaveCheck.gradeSaved(gradedStudent.getUserId(),
                     section.getSectionId(), score)) {
                 UiKit.showStatus(statusLabel, true,
-                        "Grade recorded for " + student.getName() + ": " + score + ".");
+                        "Grade recorded for " + gradedStudent.getName() + ": "
+                                + targetEnrollment.getGrade() + ".");
             } else {
+                targetEnrollment.restoreState(EnrollmentStatus.ENROLLED, null, null);
+                gradedStudent.applyStanding(previousStanding);
                 UiKit.showStatus(statusLabel, false,
-                        "The change was not saved. Try again — if it keeps "
-                                + "failing, restart the app or contact the registrar.");
+                        "The grade could not be verified in the database. Please try again.");
             }
             selectedEntry = null;
             loadRoster();
             showRoster();
             showGradePane();
-        } catch (IllegalArgumentException | IllegalStateException ex) {
-            UiKit.showStatus(statusLabel, false, ex.getMessage());
+        } catch (DataAccessException | IllegalArgumentException | IllegalStateException ex) {
+            if (!SaveCheck.gradeSaved(gradedStudent.getUserId(), section.getSectionId(), score)
+                    && targetEnrollment.getStatus() == EnrollmentStatus.COMPLETED) {
+                targetEnrollment.restoreState(EnrollmentStatus.ENROLLED, null, null);
+                gradedStudent.applyStanding(previousStanding);
+            }
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        } catch (Exception ex) {
+            if (!SaveCheck.gradeSaved(gradedStudent.getUserId(), section.getSectionId(), score)
+                    && targetEnrollment.getStatus() == EnrollmentStatus.COMPLETED) {
+                targetEnrollment.restoreState(EnrollmentStatus.ENROLLED, null, null);
+                gradedStudent.applyStanding(previousStanding);
+            }
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
     }
 }

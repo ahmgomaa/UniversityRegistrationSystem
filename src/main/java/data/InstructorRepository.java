@@ -1,5 +1,6 @@
 package data;
 
+import db.DatabaseConnection;
 import model.Department;
 import model.Instructor;
 import model.User;
@@ -75,7 +76,8 @@ public class InstructorRepository extends JdbcRepository<Instructor> {
                 connection.rollback();
             } catch (SQLException ignored) {
             }
-            throw new DataAccessException("Could not save new instructor", e);
+            throw new DataAccessException(
+                    "Could not save new instructor. " + DatabaseConnection.describeError(e), e);
         } finally {
             try {
                 connection.setAutoCommit(prevAutoCommit);

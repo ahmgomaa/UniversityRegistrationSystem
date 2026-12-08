@@ -1,5 +1,7 @@
 package ui;
 
+import data.DataAccessException;
+import db.DatabaseConnection;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -9,6 +11,14 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import model.Semester;
+import model.exceptions.ModelException;
+import model.exceptions.RegistrationException;
+
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 
 public final class UiKit {
 
@@ -46,11 +56,13 @@ public final class UiKit {
     }
 
     public static Label columnLabel(String text, double width) {
-        Label label = new Label(text);
-        label.setFont(textFont(14));
+        Label label = new Label(text == null ? "" : text);
+        label.setFont(textFont(13));
+        label.setWrapText(true);
+        label.setMinHeight(Region.USE_PREF_SIZE);
         label.setPrefWidth(width);
         label.setMinWidth(width);
-        label.setMaxWidth(width);
+        label.setMaxWidth(Double.MAX_VALUE);
         return label;
     }
 
@@ -93,13 +105,27 @@ public final class UiKit {
     }
 
     public static void showStatus(Label label, boolean ok, String text) {
-        label.setText((ok ? "\u2713 " : "\u2717 ") + text);
-        label.getStyleClass().removeAll("status-ok", "status-bad");
+        if (label == null) {
+            return;
+        }
+        String clean = (text == null || text.trim().isEmpty())
+                ? (ok ? "Done." : "An unexpected error occurred.")
+                : text.trim();
+        label.setWrapText(true);
+        label.setMinHeight(Region.USE_PREF_SIZE);
+        label.setVisible(true);
+        label.setManaged(true);
+        label.setText((ok ? "\u2713 " : "\u2717 ") + clean);
+        label.getStyleClass().removeAll("status-ok", "status-bad", "error-text");
         label.getStyleClass().add(ok ? "status-ok" : "status-bad");
     }
 
     public static void clearStatus(Label label) {
+        if (label == null) {
+            return;
+        }
         label.setText("");
+        label.setMinHeight(0);
         label.getStyleClass().removeAll("status-ok", "status-bad");
     }
 
@@ -107,6 +133,7 @@ public final class UiKit {
         Label label = new Label(text);
         label.getStyleClass().add("empty-state");
         label.setWrapText(true);
+        label.setMinHeight(Region.USE_PREF_SIZE);
         label.setAlignment(Pos.CENTER);
         label.setMaxWidth(Double.MAX_VALUE);
         return label;
@@ -116,11 +143,94 @@ public final class UiKit {
         return String.format("%.2f", value);
     }
 
+    public static Semester pickDefaultSemester(ArrayList<Semester> semesters) {
+        if (semesters == null || semesters.isEmpty()) {
+            return null;
+        }
+        LocalDate today = LocalDate.now();
+        for (Semester s : semesters) {
+            if (s != null && s.getRegistrationPeriod() != null
+                    && s.getRegistrationPeriod().isOpen(today)) {
+                return s;
+            }
+        }
+        for (Semester s : semesters) {
+            if (s != null && s.contains(today)) {
+                return s;
+            }
+        }
+        ArrayList<Semester> sorted = new ArrayList<Semester>(semesters);
+        Collections.sort(sorted);
+        return sorted.get(sorted.size() - 1);
+    }
+
+    public static String friendlyError(Throwable error) {
+        if (error == null) {
+            return "An unexpected error occurred.";
+        }
+        Throwable root = unwrap(error);
+        if (root instanceof RegistrationException) {
+            RegistrationException regEx = (RegistrationException) root;
+            if (regEx.getErrors() != null && !regEx.getErrors().isEmpty()) {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < regEx.getErrors().size(); i++) {
+                    if (i > 0) {
+                        sb.append("\n");
+                    }
+                    sb.append("• ").append(regEx.getErrors().get(i));
+                }
+                return sb.toString();
+            }
+        }
+        if (root instanceof DataAccessException || root instanceof SQLException) {
+            return DatabaseConnection.describeError(root);
+        }
+        if (error instanceof DataAccessException) {
+            String msg = error.getMessage();
+            if (msg != null && !msg.trim().isEmpty()) {
+                return msg.trim();
+            }
+            return DatabaseConnection.describeError(error);
+        }
+        if (root instanceof ModelException || root instanceof IllegalArgumentException) {
+            String msg = root.getMessage();
+            if (msg != null && !msg.trim().isEmpty()) {
+                return msg.trim();
+            }
+        }
+        String msg = root.getMessage();
+        if (msg == null || msg.trim().isEmpty()) {
+            msg = error.getMessage();
+        }
+        if (msg == null || msg.trim().isEmpty()) {
+            return "Unexpected error (" + root.getClass().getSimpleName() + ").";
+        }
+        return msg.trim();
+    }
+
+    private static Throwable unwrap(Throwable error) {
+        Throwable curr = error;
+        int depth = 0;
+        while (curr.getCause() != null && depth < 8) {
+            if (curr instanceof RegistrationException
+                    || curr instanceof ModelException
+                    || curr instanceof DataAccessException
+                    || curr instanceof SQLException) {
+                return curr;
+            }
+            curr = curr.getCause();
+            depth++;
+        }
+        return curr;
+    }
+
     public static boolean confirm(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        alert.getDialogPane().setPrefWidth(460);
         java.util.Optional<javafx.scene.control.ButtonType> result = alert.showAndWait();
         return result.isPresent()
                 && result.get() == javafx.scene.control.ButtonType.OK;
@@ -131,6 +241,8 @@ public final class UiKit {
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        alert.getDialogPane().setPrefWidth(480);
         alert.showAndWait();
     }
 }

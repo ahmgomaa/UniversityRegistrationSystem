@@ -313,3 +313,22 @@
 .dark .step-pill-active, .dark .primary-button {
     -fx-text-fill: white;
 }
+
+.dark .plain-button {
+    -fx-background-color: rgba(120,120,128,0.28);
+    -fx-text-fill: #0A84FF;
+}
+
+.dark .status-ok {
+    -fx-background-color: rgba(48,209,88,0.22);
+    -fx-text-fill: #30D158;
+}
+
+.dark .status-bad {
+    -fx-background-color: rgba(255,69,58,0.22);
+    -fx-text-fill: #FF6961;
+}
+
+.dark .error-text {
+    -fx-text-fill: #FF6961;
+}

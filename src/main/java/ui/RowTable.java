@@ -8,6 +8,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.FontWeight;
 
@@ -60,7 +61,7 @@ public class RowTable {
     }
 
     public void addGroup(String text) {
-        Label label = new Label(text);
+        Label label = new Label(text == null ? "" : text);
         label.setFont(UiKit.textFont(FontWeight.BOLD, 13));
         label.getStyleClass().add("table-group");
         label.setMaxWidth(Double.MAX_VALUE);
@@ -108,7 +109,8 @@ public class RowTable {
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(header ? 10 : 11, 16, header ? 10 : 11, 16));
         for (int i = 0; i < cells.length; i++) {
-            Label label = new Label(cells[i]);
+            String cellText = cells[i] == null ? "" : cells[i];
+            Label label = new Label(cellText);
             double weight = i < weights.length ? weights[i] : 1;
             label.setPrefWidth(weight * 60);
             label.setMinWidth(0);
@@ -118,7 +120,9 @@ public class RowTable {
                 label.getStyleClass().add("column-header");
             } else {
                 label.setFont(UiKit.textFont(13));
-                paint(label, cells[i]);
+                label.setWrapText(true);
+                label.setMinHeight(Region.USE_PREF_SIZE);
+                paint(label, cellText);
             }
             row.getChildren().add(label);
         }
@@ -129,10 +133,12 @@ public class RowTable {
         if (text.equals("ACTIVE") || text.equals("COMPLETED")
                 || text.equals("PASSED")) {
             label.setStyle("-fx-text-fill: " + UiKit.GREEN + ";-fx-font-weight: bold;");
-        } else if (text.equals("PROBATION") || text.equals("ENROLLED")) {
+        } else if (text.equals("PROBATION") || text.equals("ENROLLED")
+                || text.equals("PENDING")) {
             label.setStyle("-fx-text-fill: " + UiKit.ORANGE + ";-fx-font-weight: bold;");
         } else if (text.equals("WITHDRAWN") || text.equals("FULL")
-                || text.equals("FAILED")) {
+                || text.equals("FAILED") || text.equals("REJECTED")
+                || text.equals("SUSPENDED")) {
             label.setStyle("-fx-text-fill: " + UiKit.RED + ";-fx-font-weight: bold;");
         } else if (text.equals("GRADUATED")) {
             label.setStyle("-fx-text-fill: " + UiKit.GRAY + ";-fx-font-weight: bold;");

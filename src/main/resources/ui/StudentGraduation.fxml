@@ -7,9 +7,9 @@
 <VBox fx:controller="ui.StudentGraduationController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
     <Label styleClass="title" text="Graduation eligibility" />
     <VBox spacing="10" styleClass="card">
-        <Label fx:id="line1" wrapText="true" />
-        <Label fx:id="line2" />
-        <Label fx:id="line3" />
+        <Label fx:id="line1" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+        <Label fx:id="line2" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+        <Label fx:id="line3" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
     </VBox>
     <VBox spacing="10" styleClass="card">
         <Label styleClass="section-label" text="CREDIT PROGRESS" />

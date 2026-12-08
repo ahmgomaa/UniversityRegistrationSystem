@@ -1,8 +1,9 @@
 package ui;
 
+import data.DataAccessException;
 import javafx.fxml.FXML;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import model.CourseSection;
 import model.Enrollment;
@@ -31,15 +32,15 @@ public class StudentCoursesController {
 
     private AppContext context;
     private Student student;
-    private ArrayList<Enrollment> enrollments;
+    private ArrayList<Enrollment> enrollments = new ArrayList<>();
 
     public void init(AppContext context, Student student) {
         coursesList = new RowTable(coursesListScroll);
         this.context = context;
         this.student = student;
         coursesList.setColumns(
-                new String[] {"CODE", "COURSE", "SECTION", "STATUS", "GRADE"},
-                new double[] {2, 5, 2, 2, 2});
+                new String[] {"CODE", "COURSE", "SECTION", "SEMESTER", "STATUS", "GRADE"},
+                new double[] {1.8, 4.2, 1.4, 2.0, 2.0, 1.8});
         show(null, false);
     }
 
@@ -53,6 +54,7 @@ public class StudentCoursesController {
             coursesList.addRow(new String[] {section.getCourse().getCourseCode(),
                     section.getCourse().getCourseName(),
                     String.valueOf(section.getSectionNo()),
+                    section.getSemester().toString(),
                     enrollment.getStatus().toString(), grade});
         }
         UiKit.clearStatus(statusLabel);
@@ -70,7 +72,7 @@ public class StudentCoursesController {
     private void onWithdraw() {
         int index = coursesList.getSelectedIndex();
         if (index < 0 || index >= enrollments.size()) {
-            UiKit.showStatus(statusLabel, false, "Select a course first.");
+            UiKit.showStatus(statusLabel, false, "Select a course enrollment from the table first.");
             return;
         }
         Enrollment enrollment = enrollments.get(index);
@@ -78,7 +80,8 @@ public class StudentCoursesController {
         if (currentStatus != EnrollmentStatus.ENROLLED
                 && currentStatus != EnrollmentStatus.PENDING) {
             UiKit.showStatus(statusLabel, false,
-                    "Only an active or pending enrollment can be withdrawn.");
+                    "Only an ENROLLED or PENDING course can be withdrawn (current status: "
+                            + currentStatus + ").");
             return;
         }
         String code = enrollment.getCourseSection().getCourse().getCourseCode();
@@ -103,18 +106,36 @@ public class StudentCoursesController {
                         : "Withdrawn from " + code + ". Your seat has been released.";
                 show(okMsg, true);
             } else {
-                show("The change was not saved. Try again — if it keeps "
-                        + "failing, restart the app or contact the registrar.", false);
+                enrollment.restoreState(currentStatus, null, null);
+                show("The change could not be verified in the database. Please try again.", false);
             }
         } catch (RegistrationException ex) {
             UiKit.showStatus(statusLabel, false, ruleText("Withdrawal failed", ex));
+        } catch (DataAccessException | IllegalArgumentException ex) {
+            if (enrollment.getStatus() == EnrollmentStatus.WITHDRAWN
+                    && !SaveCheck.enrollmentSaved(student.getUserId(),
+                            enrollment.getCourseSection().getSectionId(), "WITHDRAWN")) {
+                enrollment.restoreState(currentStatus, null, null);
+            }
+            show(UiKit.friendlyError(ex), false);
+        } catch (Exception ex) {
+            if (enrollment.getStatus() == EnrollmentStatus.WITHDRAWN
+                    && !SaveCheck.enrollmentSaved(student.getUserId(),
+                            enrollment.getCourseSection().getSectionId(), "WITHDRAWN")) {
+                enrollment.restoreState(currentStatus, null, null);
+            }
+            show(UiKit.friendlyError(ex), false);
         }
     }
 
     static String ruleText(String heading, RegistrationException ex) {
         StringBuilder text = new StringBuilder(heading + ":\n");
-        for (String error : ex.getErrors()) {
-            text.append("• ").append(error).append("\n");
+        ArrayList<String> errors = ex.getErrors();
+        for (int i = 0; i < errors.size(); i++) {
+            if (i > 0) {
+                text.append("\n");
+            }
+            text.append("• ").append(errors.get(i));
         }
         return text.toString();
     }
