@@ -6,8 +6,8 @@
 
 <VBox fx:controller="ui.StudentHomeController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
     <Label fx:id="titleLabel" styleClass="title" text="Welcome" />
-    <VBox spacing="10" styleClass="card">
-        <Label fx:id="identityLabel" styleClass="bold-text" />
+    <VBox spacing="8" styleClass="card">
+        <Label fx:id="identityLabel" styleClass="bold-text" wrapText="true" />
         <Label fx:id="standingLabel" styleClass="caption" wrapText="true" />
     </VBox>
     <HBox spacing="12">
@@ -27,5 +27,6 @@
     </HBox>
     <Label styleClass="section-label" text="MY COURSES NOW" />
     <ScrollPane fx:id="coursesListScroll" fitToWidth="true" hbarPolicy="NEVER" minHeight="120" styleClass="row-table" />
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
     <Button id="home-register-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRegister" styleClass="primary-button" text="Register for courses" />
 </VBox>

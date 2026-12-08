@@ -1,5 +1,6 @@
 package data;
 
+import db.DatabaseConnection;
 import model.AcademicStaff;
 import model.Department;
 import model.User;
@@ -78,7 +79,8 @@ public class StaffRepository extends JdbcRepository<AcademicStaff> {
                 connection.rollback();
             } catch (SQLException ignored) {
             }
-            throw new DataAccessException("Could not save new staff member", e);
+            throw new DataAccessException(
+                    "Could not save new staff member. " + DatabaseConnection.describeError(e), e);
         } finally {
             try {
                 connection.setAutoCommit(prevAutoCommit);

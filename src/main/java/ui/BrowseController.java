@@ -1,5 +1,6 @@
 package ui;
 
+import data.DataAccessException;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -7,6 +8,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import model.CourseSection;
 import model.MeetingTime;
@@ -16,12 +18,12 @@ import java.util.ArrayList;
 
 public class BrowseController {
 
-    private static final double COL_COURSE = 330;
-    private static final double COL_SECTION = 70;
-    private static final double COL_INSTRUCTOR = 190;
-    private static final double COL_SCHEDULE = 330;
-    private static final double COL_SEATS = 90;
-    private static final double COL_STATUS = 90;
+    private static final double COL_COURSE = 240;
+    private static final double COL_SECTION = 55;
+    private static final double COL_INSTRUCTOR = 140;
+    private static final double COL_SCHEDULE = 260;
+    private static final double COL_SEATS = 75;
+    private static final double COL_STATUS = 75;
 
     @FXML
     private Label sectionsValue;
@@ -41,6 +43,9 @@ public class BrowseController {
     @FXML
     private HBox headerRow;
 
+    @FXML
+    private Label statusLabel;
+
     private AppContext context;
     private JavaFxApp app;
     private boolean ready;
@@ -48,57 +53,85 @@ public class BrowseController {
     public void init(AppContext context, JavaFxApp app) {
         this.context = context;
         this.app = app;
-        ArrayList<Semester> semesters = context.getSemesters().findAll();
-        semesterBox.setItems(FXCollections.observableArrayList(semesters));
-        if (!semesters.isEmpty()) {
-            semesterBox.setValue(semesters.get(0));
+        UiKit.clearStatus(statusLabel);
+        try {
+            ArrayList<Semester> semesters = context.getSemesters().findAll();
+            semesterBox.setItems(FXCollections.observableArrayList(semesters));
+            Semester initial = UiKit.pickDefaultSemester(semesters);
+            if (initial != null) {
+                semesterBox.setValue(initial);
+            }
+            ready = true;
+            refresh();
+        } catch (DataAccessException | IllegalArgumentException ex) {
+            ready = true;
+            showLoadFailure(ex);
+        } catch (Exception ex) {
+            ready = true;
+            showLoadFailure(ex);
         }
-        ready = true;
-        refresh();
+    }
+
+    private void showLoadFailure(Exception ex) {
+        table.getChildren().setAll(headerRow, UiKit.separator(),
+                UiKit.emptyState("Could not load course sections."));
+        sectionsValue.setText("0");
+        seatsValue.setText("0");
+        fullValue.setText("0");
+        UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
     }
 
     @FXML
     private void onSemesterChosen() {
         if (ready) {
+            UiKit.clearStatus(statusLabel);
             refresh();
         }
     }
 
     @FXML
     private void onBack() {
-        app.showLogin();
+        try {
+            app.showLogin();
+        } catch (Exception ex) {
+            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        }
     }
 
     private void refresh() {
-        Semester semester = semesterBox.getValue();
-        ArrayList<CourseSection> sections = new ArrayList<>();
-        if (semester != null) {
-            sections.addAll(context.getSections().findBySemester(semester));
-        }
-
-        table.getChildren().setAll(headerRow);
-        int open = 0;
-        int full = 0;
-        int seats = 0;
-        for (CourseSection section : sections) {
-            int left = seatsLeft(context, section);
-            if (left <= 0) {
-                full++;
-            } else {
-                open++;
-                seats += left;
+        try {
+            Semester semester = semesterBox.getValue();
+            ArrayList<CourseSection> sections = new ArrayList<>();
+            if (semester != null) {
+                sections.addAll(context.getSections().findBySemester(semester));
             }
-            table.getChildren().add(UiKit.separator());
-            table.getChildren().add(sectionRow(section, left));
-        }
-        if (sections.isEmpty()) {
-            table.getChildren().add(UiKit.separator());
-            table.getChildren().add(UiKit.emptyState("No sections in this semester."));
-        }
 
-        sectionsValue.setText(String.valueOf(sections.size()));
-        seatsValue.setText(String.valueOf(seats));
-        fullValue.setText(String.valueOf(full));
+            table.getChildren().setAll(headerRow);
+            int full = 0;
+            int seats = 0;
+            for (CourseSection section : sections) {
+                int left = seatsLeft(context, section);
+                if (left <= 0) {
+                    full++;
+                } else {
+                    seats += left;
+                }
+                table.getChildren().add(UiKit.separator());
+                table.getChildren().add(sectionRow(section, left));
+            }
+            if (sections.isEmpty()) {
+                table.getChildren().add(UiKit.separator());
+                table.getChildren().add(UiKit.emptyState("No sections offered in this semester."));
+            }
+
+            sectionsValue.setText(String.valueOf(sections.size()));
+            seatsValue.setText(String.valueOf(seats));
+            fullValue.setText(String.valueOf(full));
+        } catch (DataAccessException | IllegalArgumentException ex) {
+            showLoadFailure(ex);
+        } catch (Exception ex) {
+            showLoadFailure(ex);
+        }
     }
 
     private HBox sectionRow(CourseSection section, int seatsLeft) {
@@ -107,7 +140,8 @@ public class BrowseController {
                         + " — " + section.getCourse().getCourseName()
                         + " (" + section.getCourse().getCreditHours() + " cr)",
                 COL_COURSE);
-        course.setFont(UiKit.textFont(javafx.scene.text.FontWeight.SEMI_BOLD, 14));
+        course.setFont(UiKit.textFont(javafx.scene.text.FontWeight.SEMI_BOLD, 13));
+        HBox.setHgrow(course, Priority.ALWAYS);
 
         StringBuilder times = new StringBuilder();
         for (MeetingTime meeting : section.getMeetings()) {
@@ -116,6 +150,9 @@ public class BrowseController {
             }
             times.append(meeting);
         }
+        Label schedule = UiKit.columnLabel(
+                times.length() == 0 ? "TBA" : times.toString(), COL_SCHEDULE);
+        HBox.setHgrow(schedule, Priority.ALWAYS);
 
         Label status = UiKit.softPill(seatsLeft <= 0 ? "FULL" : "Open",
                 seatsLeft <= 0 ? UiKit.RED : UiKit.GREEN);
@@ -128,8 +165,8 @@ public class BrowseController {
                 course,
                 UiKit.columnLabel(String.valueOf(section.getSectionNo()), COL_SECTION),
                 UiKit.columnLabel(section.getInstructor().getName(), COL_INSTRUCTOR),
-                UiKit.columnLabel(times.toString(), COL_SCHEDULE),
-                UiKit.columnLabel(seatsLeft + " / " + section.getCapacity(), COL_SEATS),
+                schedule,
+                UiKit.columnLabel(Math.max(0, seatsLeft) + " / " + section.getCapacity(), COL_SEATS),
                 statusCell);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(12, 16, 12, 16));

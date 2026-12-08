@@ -7,10 +7,10 @@
     <Label styleClass="title" text="Course registration approvals" />
     <Label styleClass="section-label" text="PENDING REQUESTS (ADVISOR ONLY)" />
     <ScrollPane fx:id="requestsListScroll" id="staff-approvals-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="140" prefHeight="240" styleClass="row-table" VBox.vgrow="ALWAYS" />
-    <TextField fx:id="reasonField" id="staff-reject-reason" promptText="Rejection reason (optional)" maxWidth="Infinity" />
+    <TextField fx:id="reasonField" id="staff-reject-reason" maxWidth="Infinity" promptText="Rejection reason (optional)" />
     <HBox spacing="12">
         <Button fx:id="approveButton" id="staff-approve-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onApprove" styleClass="primary-button" text="Approve Selected" HBox.hgrow="ALWAYS" />
         <Button fx:id="rejectButton" id="staff-reject-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onReject" styleClass="plain-button" text="Reject Selected" HBox.hgrow="ALWAYS" />
     </HBox>
-    <Label fx:id="statusLabel" maxWidth="Infinity" wrapText="true" />
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
 </VBox>

@@ -24,10 +24,8 @@ public final class SaveCheck {
     private SaveCheck() {
     }
 
-    private static final DatabaseConnection DB = DatabaseConnection.fromProperties();
-
     private static Connection open() throws SQLException {
-        return DB.getConnection();
+        return DatabaseConnection.fromProperties().getConnection();
     }
 
     /** True when the enrollment row exists with the expected status. */

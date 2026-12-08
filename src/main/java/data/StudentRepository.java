@@ -1,5 +1,6 @@
 package data;
 
+import db.DatabaseConnection;
 import model.AcademicStaff;
 import model.CourseSection;
 import model.Enrollment;
@@ -69,8 +70,11 @@ public class StudentRepository extends JdbcRepository<Student> {
                 if (student == null || section == null) {
                     continue;
                 }
-                Enrollment enrollment = new Enrollment(section,
-                        rs.getDate("enrolled_on").toLocalDate());
+                Date enrolledDate = rs.getDate("enrolled_on");
+                if (enrolledDate == null) {
+                    continue;
+                }
+                Enrollment enrollment = new Enrollment(section, enrolledDate.toLocalDate());
                 EnrollmentStatus status = EnrollmentStatus.valueOf(rs.getString("status"));
                 int score = rs.getInt("score");
                 Grade grade = rs.wasNull() ? null : new Grade(score);
@@ -140,7 +144,8 @@ public class StudentRepository extends JdbcRepository<Student> {
                 connection.rollback();
             } catch (SQLException ignored) {
             }
-            throw new DataAccessException("Could not save new student", e);
+            throw new DataAccessException(
+                    "Could not save new student. " + DatabaseConnection.describeError(e), e);
         } finally {
             try {
                 connection.setAutoCommit(prevAutoCommit);
@@ -154,15 +159,29 @@ public class StudentRepository extends JdbcRepository<Student> {
 
     /** Writes one student, the matching user row and all of the student's enrollments back. */
     public void save(Student student) {
+        boolean prevAutoCommit = true;
         try {
+            prevAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
             updateUserRow(student);
             updateStudentRow(student);
             deleteEnrollments(student.getUserId());
             for (Enrollment enrollment : student.getAcademicRecord().getEnrollments()) {
                 insertEnrollment(student.getUserId(), enrollment);
             }
+            connection.commit();
         } catch (SQLException e) {
-            System.out.println("[WARN] Could not save data: " + e.getMessage());
+            try {
+                connection.rollback();
+            } catch (SQLException ignored) {
+            }
+            throw new DataAccessException(
+                    "Could not save student changes. " + DatabaseConnection.describeError(e), e);
+        } finally {
+            try {
+                connection.setAutoCommit(prevAutoCommit);
+            } catch (SQLException ignored) {
+            }
         }
     }
 

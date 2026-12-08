@@ -6,6 +6,7 @@
 
 <VBox fx:controller="ui.InstructorController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
     <Label styleClass="title" text="Record grades" />
+    <Label fx:id="identityLabel" styleClass="caption" wrapText="true" />
     <HBox spacing="12">
         <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
             <Label fx:id="studentsValue" styleClass="stat-value, accent-text" text="0" />
@@ -17,7 +18,7 @@
         </VBox>
         <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
             <Label fx:id="pendingValue" styleClass="stat-value, orange-text" text="0" />
-            <Label styleClass="stat-caption" text="PENDING" />
+            <Label styleClass="stat-caption" text="AWAITING GRADE" />
         </VBox>
     </HBox>
     <VBox spacing="10" styleClass="card">
@@ -30,13 +31,13 @@
     </VBox>
     <VBox fx:id="gradePane" managed="false" spacing="12" visible="false">
         <Label styleClass="section-label" text="RECORD GRADE" />
-        <Label fx:id="doneLabel" managed="false" styleClass="card" maxWidth="Infinity" visible="false" wrapText="true" />
+        <Label fx:id="doneLabel" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="card" visible="false" wrapText="true" />
         <VBox fx:id="formCard" spacing="10" styleClass="card">
-            <Label fx:id="whoLabel" />
-            <TextField fx:id="scoreField" id="instructor-score-field" promptText="Score (0–100)" />
+            <Label fx:id="whoLabel" wrapText="true" />
+            <TextField fx:id="scoreField" id="instructor-score-field" onAction="#onRecord" promptText="Score (0–100)" />
             <Button id="instructor-record-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRecord" styleClass="primary-button" text="Record Grade" />
         </VBox>
     </VBox>
-    <Label fx:id="statusLabel" maxWidth="Infinity" wrapText="true" />
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
     <Button id="instructor-signout" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignOut" styleClass="plain-button" text="Sign Out" />
 </VBox>

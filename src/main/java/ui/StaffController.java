@@ -35,6 +35,7 @@ public class StaffController {
     private JavaFxApp app;
     private AcademicStaff staff;
     private Student selectedStudent;
+    private Button activeNav;
     private final ArrayList<Button> navButtons = new ArrayList<>();
 
     public void init(AppContext context, JavaFxApp app, AcademicStaff staff) {
@@ -54,7 +55,10 @@ public class StaffController {
         for (Button button : navButtons) {
             button.getStyleClass().remove("nav-button-selected");
         }
-        selected.getStyleClass().add("nav-button-selected");
+        if (selected != null) {
+            selected.getStyleClass().add("nav-button-selected");
+            activeNav = selected;
+        }
     }
 
     public Student getSelectedStudent() {
@@ -101,45 +105,65 @@ public class StaffController {
     }
 
     public void showStudents() {
-        select(navStudents);
-        selectedStudent = null;
-        Fxml<StaffStudentsController> screen = Fxml.load("StaffStudents");
-        screen.getController().init(context, this);
-        staffRoot.setCenter(screen.getRoot());
+        navigate(navStudents, () -> {
+            selectedStudent = null;
+            Fxml<StaffStudentsController> screen = Fxml.load("StaffStudents");
+            screen.getController().init(context, this);
+            staffRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showStatusPane() {
-        select(navStatus);
-        Fxml<StaffStatusController> screen = Fxml.load("StaffStatus");
-        screen.getController().init(context, staff, selectedStudent);
-        staffRoot.setCenter(screen.getRoot());
+        navigate(navStatus, () -> {
+            Fxml<StaffStatusController> screen = Fxml.load("StaffStatus");
+            screen.getController().init(context, staff, selectedStudent);
+            staffRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showAdvisorPane() {
-        select(navAdvisor);
-        Fxml<StaffAdvisorController> screen = Fxml.load("StaffAdvisor");
-        screen.getController().init(context, selectedStudent);
-        staffRoot.setCenter(screen.getRoot());
+        navigate(navAdvisor, () -> {
+            Fxml<StaffAdvisorController> screen = Fxml.load("StaffAdvisor");
+            screen.getController().init(context, selectedStudent);
+            staffRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showRosterPane() {
-        select(navRoster);
-        Fxml<StaffRosterController> screen = Fxml.load("StaffRoster");
-        screen.getController().init(context, staff);
-        staffRoot.setCenter(screen.getRoot());
+        navigate(navRoster, () -> {
+            Fxml<StaffRosterController> screen = Fxml.load("StaffRoster");
+            screen.getController().init(context, staff);
+            staffRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showApprovalsPane() {
-        select(navApprovals);
-        Fxml<StaffApprovalsController> screen = Fxml.load("StaffApprovals");
-        screen.getController().init(context, staff);
-        staffRoot.setCenter(screen.getRoot());
+        navigate(navApprovals, () -> {
+            Fxml<StaffApprovalsController> screen = Fxml.load("StaffApprovals");
+            screen.getController().init(context, staff);
+            staffRoot.setCenter(screen.getRoot());
+        });
     }
 
     public void showRegisterUserPane() {
-        select(navRegisterUser);
-        Fxml<StaffRegisterUserController> screen = Fxml.load("StaffRegisterUser");
-        screen.getController().init(context, staff);
-        staffRoot.setCenter(screen.getRoot());
+        navigate(navRegisterUser, () -> {
+            Fxml<StaffRegisterUserController> screen = Fxml.load("StaffRegisterUser");
+            screen.getController().init(context, staff);
+            staffRoot.setCenter(screen.getRoot());
+        });
+    }
+
+    private void navigate(Button targetNav, Runnable loader) {
+        Button previous = activeNav;
+        try {
+            select(targetNav);
+            loader.run();
+        } catch (Exception ex) {
+            select(previous);
+            if (staffRoot.getCenter() == null) {
+                throw new IllegalStateException(UiKit.friendlyError(ex), ex);
+            }
+            UiKit.error("Cannot open page", UiKit.friendlyError(ex));
+        }
     }
 }

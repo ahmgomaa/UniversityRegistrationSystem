@@ -1,5 +1,6 @@
 package data;
 
+import db.DatabaseConnection;
 import model.Notification;
 import model.User;
 
@@ -62,7 +63,8 @@ public class NotificationRepository extends JdbcRepository<Notification> {
             ps.setTimestamp(3, Timestamp.valueOf(notification.getSentAt()));
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new DataAccessException("Could not save notification", e);
+            throw new DataAccessException(
+                    "Could not save notification. " + DatabaseConnection.describeError(e), e);
         }
         if (isLoaded()) {
             findAll().add(notification);

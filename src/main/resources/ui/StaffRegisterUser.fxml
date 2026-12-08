@@ -10,32 +10,32 @@
         <ComboBox fx:id="userTypeBox" id="register-user-type" maxWidth="Infinity" onAction="#onUserTypeChanged" />
 
         <Label styleClass="section-label" text="USER ID" />
-        <TextField fx:id="userIdField" id="register-user-id" promptText="e.g. CS-1005 / IN-104 / AS-102" maxWidth="Infinity" />
+        <TextField fx:id="userIdField" id="register-user-id" maxWidth="Infinity" promptText="e.g. CS-1005 / IN-104 / AS-102" />
 
         <Label styleClass="section-label" text="FULL NAME" />
-        <TextField fx:id="nameField" id="register-user-name" promptText="Full name" maxWidth="Infinity" />
+        <TextField fx:id="nameField" id="register-user-name" maxWidth="Infinity" promptText="Full name" />
 
         <Label styleClass="section-label" text="PHONE NUMBER (7-15 DIGITS)" />
-        <TextField fx:id="phoneField" id="register-user-phone" promptText="e.g. 0110000005" maxWidth="Infinity" />
+        <TextField fx:id="phoneField" id="register-user-phone" maxWidth="Infinity" promptText="e.g. 0110000005" />
 
         <Label styleClass="section-label" text="PASSWORD (4 DIGITS)" />
-        <PasswordField fx:id="passwordField" id="register-user-password" promptText="4-digit PIN (e.g. 1234)" maxWidth="Infinity" />
+        <PasswordField fx:id="passwordField" id="register-user-password" maxWidth="Infinity" promptText="4-digit PIN (e.g. 1234)" />
 
         <VBox fx:id="studentFields" spacing="10">
             <Label styleClass="section-label" text="ADMISSION YEAR" />
             <TextField fx:id="admissionYearField" id="register-user-admission-year" maxWidth="Infinity" />
             <Label styleClass="section-label" text="PROGRAM" />
-            <ComboBox fx:id="programBox" id="register-user-program" promptText="Select a program" maxWidth="Infinity" />
+            <ComboBox fx:id="programBox" id="register-user-program" maxWidth="Infinity" promptText="Select a program" />
             <Label styleClass="section-label" text="ADVISOR (OPTIONAL)" />
             <HBox spacing="8">
-                <ComboBox fx:id="advisorBox" id="register-user-advisor" promptText="No advisor assigned" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                <ComboBox fx:id="advisorBox" id="register-user-advisor" maxWidth="Infinity" promptText="No advisor assigned" HBox.hgrow="ALWAYS" />
                 <Button mnemonicParsing="false" onAction="#onClearAdvisor" styleClass="plain-button" text="Clear" />
             </HBox>
         </VBox>
 
         <VBox fx:id="departmentFields" managed="false" spacing="10" visible="false">
             <Label styleClass="section-label" text="DEPARTMENT" />
-            <ComboBox fx:id="departmentBox" id="register-user-department" promptText="Select a department" maxWidth="Infinity" />
+            <ComboBox fx:id="departmentBox" id="register-user-department" maxWidth="Infinity" promptText="Select a department" />
         </VBox>
 
         <VBox fx:id="staffRoleFields" managed="false" spacing="8" visible="false">
@@ -47,6 +47,6 @@
         </VBox>
 
         <Button fx:id="createButton" id="register-user-submit" maxWidth="Infinity" mnemonicParsing="false" onAction="#onCreateUser" styleClass="primary-button" text="Create User" />
-        <Label fx:id="statusLabel" maxWidth="Infinity" wrapText="true" />
+        <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
     </VBox>
 </ScrollPane>
