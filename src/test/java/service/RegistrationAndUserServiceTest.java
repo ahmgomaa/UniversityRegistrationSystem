@@ -50,6 +50,11 @@ class RegistrationAndUserServiceTest {
         }
 
         @Override
+        protected boolean isDatabaseBacked() {
+            return false;
+        }
+
+        @Override
         protected ArrayList<Student> load() {
             return data;
         }
@@ -75,6 +80,11 @@ class RegistrationAndUserServiceTest {
         }
 
         @Override
+        protected boolean isDatabaseBacked() {
+            return false;
+        }
+
+        @Override
         protected ArrayList<Instructor> load() {
             return data;
         }
@@ -93,6 +103,11 @@ class RegistrationAndUserServiceTest {
         }
 
         @Override
+        protected boolean isDatabaseBacked() {
+            return false;
+        }
+
+        @Override
         protected ArrayList<AcademicStaff> load() {
             return data;
         }
@@ -108,6 +123,11 @@ class RegistrationAndUserServiceTest {
 
         InMemoryNotificationRepo() {
             super(DUMMY_CONN, null, null, null);
+        }
+
+        @Override
+        protected boolean isDatabaseBacked() {
+            return false;
         }
 
         @Override
@@ -303,46 +323,46 @@ class RegistrationAndUserServiceTest {
         assertEquals("IN-102", userService.nextInstructorId());
         assertEquals("AS-104", userService.nextStaffId());
 
-        // Non-registrar rejected
-        assertThrows(UnauthorizedActionException.class,
-                () -> userService.registerStudent(advisorA, null, "Test", "0111234567",
-                        "1234", null, 2026, csProgram, advisorA));
+        // Mismatched confirmation password rejected
+        assertThrows(IllegalArgumentException.class,
+                () -> userService.signUpStudent(null, "Test", "0111234567",
+                        "1234", "9999", 2026, csProgram, advisorA));
 
-        // Registrar creates student with auto-generated ID
-        Student createdStu = userService.registerStudent(registrar, "", "Khaled Adel",
-                "0111234567", "1234", "", 2026, csProgram, advisorA);
+        // Sign up student with auto-generated ID
+        Student createdStu = userService.signUpStudent("", "Khaled Adel",
+                "0111234567", "1234", "1234", 2026, csProgram, advisorA);
         assertEquals("CS-1003", createdStu.getUserId());
         assertEquals("CS-1003@asu.com", createdStu.getEmail());
         assertFalse(notificationService.getInbox(createdStu).isEmpty());
 
-        // Registrar creates instructor and staff
-        Instructor createdIns = userService.registerInstructor(registrar, null, "Dr. Hany",
-                "0101234567", "4321", csDept);
+        // Sign up instructor and staff
+        Instructor createdIns = userService.signUpInstructor(null, "Dr. Hany",
+                "0101234567", "4321", "4321", csDept);
         assertEquals("IN-102", createdIns.getUserId());
 
-        AcademicStaff createdStaff = userService.registerStaff(registrar, null, "Tarek Staff",
-                "0121234567", "5678", csDept,
+        AcademicStaff createdStaff = userService.signUpStaff(null, "Tarek Staff",
+                "0121234567", "5678", "5678", csDept,
                 new ArrayList<>(Arrays.asList(StaffRole.ADVISOR, StaffRole.REGISTRAR)));
         assertEquals("AS-104", createdStaff.getUserId());
 
         // Duplicate user ID across types rejected
         assertThrows(IllegalArgumentException.class,
-                () -> userService.registerInstructor(registrar, "CS-1003", "Dup",
-                        "0109999999", "1234", csDept));
+                () -> userService.signUpInstructor("CS-1003", "Dup",
+                        "0109999999", "1234", "1234", csDept));
 
-        // Duplicate student number rejected
+        // Duplicate student ID / student number rejected
         assertThrows(IllegalArgumentException.class,
-                () -> userService.registerStudent(registrar, "CS-1099", "Dup Num",
-                        "0119999999", "1234", "CS-1003", 2026, csProgram, null));
+                () -> userService.signUpStudent("CS-1003", "Dup Num",
+                        "0119999999", "1234", "1234", 2026, csProgram, null));
 
         // Staff without roles rejected
         assertThrows(IllegalArgumentException.class,
-                () -> userService.registerStaff(registrar, "AS-199", "No Role",
-                        "0129999999", "1234", csDept, new ArrayList<>()));
+                () -> userService.signUpStaff("AS-199", "No Role",
+                        "0129999999", "1234", "1234", csDept, new ArrayList<>()));
 
         // Invalid password format rejected
         assertThrows(IllegalArgumentException.class,
-                () -> userService.registerInstructor(registrar, "IN-199", "Bad Pin",
-                        "0108888888", "12", csDept));
+                () -> userService.signUpInstructor("IN-199", "Bad Pin",
+                        "0108888888", "12", "12", csDept));
     }
 }
