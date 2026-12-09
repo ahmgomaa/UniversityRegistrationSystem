@@ -25,7 +25,6 @@ public class Enrollment implements Serializable {
         this.status = EnrollmentStatus.PENDING;
     }
 
-    //in DataBase
     public void restoreState(EnrollmentStatus status, Grade grade, LocalDate withdrawnOn) {
         if (status == null) {
             throw new IllegalArgumentException("Status must not be null");
@@ -66,10 +65,6 @@ public class Enrollment implements Serializable {
         return withdrawnOn;
     }
 
-
-
-
-
     public void approve() throws InvalidEnrollmentException {
         if (status != EnrollmentStatus.PENDING) {
             throw new InvalidEnrollmentException("Only a pending enrollment can be approved, was " + status);
@@ -95,7 +90,6 @@ public class Enrollment implements Serializable {
         this.status = EnrollmentStatus.WITHDRAWN;
         this.withdrawnOn = date;
     }
-
 
     public void complete(Grade grade) throws InvalidEnrollmentException {
         if (status != EnrollmentStatus.ENROLLED) {
@@ -123,6 +117,5 @@ public class Enrollment implements Serializable {
     public int hashCode() {
         return System.identityHashCode(this);
     }
-
 
 }

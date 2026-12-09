@@ -6,13 +6,12 @@ public abstract class User implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private final String userId; //done
+    private final String userId;
     private String name;
     private String email;
     private String passwordHash;
     private String phoneNumber;
 
-    //new user
     public User(String userId, String name, String phoneNumber, String password) {
         this.userId = validateUserId(userId);
         setName(name);
@@ -21,7 +20,6 @@ public abstract class User implements Serializable {
         this.passwordHash = hash(password);
     }
 
-    //login
     protected User(String userId, String name, String phoneNumber, HashedPassword passwordHash) {
         this.userId = validateUserId(userId);
         setName(name);
@@ -44,7 +42,7 @@ public abstract class User implements Serializable {
 
     public static final class HashedPassword {
 
-        private final String value; //شايل الباس المتشفر
+        private final String value;
 
         private HashedPassword(String value) {
             if (value == null || value.trim().isEmpty()) {
@@ -62,14 +60,12 @@ public abstract class User implements Serializable {
         }
     }
 
-    //format only
     private static void checkPassword(String password) {
         if (password == null || !isValidPasswordFormat(password)) {
             throw new IllegalArgumentException("Password must be exactly 4 digits");
         }
     }
 
-    //hash pass
     public static String hash(String password) {
         checkPassword(password);
         return "" + (Integer.parseInt(password) * 7 + 3);
@@ -95,7 +91,6 @@ public abstract class User implements Serializable {
         return phoneNumber;
     }
 
-
     public void setName(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Name must not be empty");
@@ -106,7 +101,6 @@ public abstract class User implements Serializable {
         }
         this.name = clean;
     }
-
 
     public static boolean isValidEmail(String email) {
         if (email == null || email.trim().isEmpty()) {
@@ -153,7 +147,6 @@ public abstract class User implements Serializable {
         this.email = cleanEmail;
     }
 
-
     public void setPhoneNumber(String phoneNumber) {
         if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
             throw new IllegalArgumentException("Phone number must not be empty");
@@ -168,7 +161,6 @@ public abstract class User implements Serializable {
         this.phoneNumber = cleanPhone;
     }
 
-    //Authentication
     public boolean verifyPassword(String password) {
         if (password == null|| !isValidPasswordFormat(password)) {
             return false;
@@ -186,8 +178,6 @@ public abstract class User implements Serializable {
         }
         return true;
     }
-
-
 
     public void changePassword(String oldPassword, String newPassword) {
         if (!verifyPassword(oldPassword)) {
@@ -218,18 +208,3 @@ public abstract class User implements Serializable {
         return "[id = " + userId + " , name = " + name + "]";
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

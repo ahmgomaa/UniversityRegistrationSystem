@@ -111,7 +111,6 @@ public class StudentRepository extends JdbcRepository<Student> {
         return null;
     }
 
-    /** Returns live enrolled seat count from MySQL when DB-backed, or in-memory count in unit stubs. */
     public int countEnrolledLive(CourseSection section) {
         if (!isDatabaseBacked()) {
             int count = 0;
@@ -133,7 +132,6 @@ public class StudentRepository extends JdbcRepository<Student> {
         }
     }
 
-    /** Returns the database server's current date (or local date in unit-test stubs). */
     public LocalDate currentDatabaseDate() {
         if (!isDatabaseBacked()) {
             return LocalDate.now();
@@ -153,7 +151,6 @@ public class StudentRepository extends JdbcRepository<Student> {
         }
     }
 
-    /** Inserts a new user and student row transactionally, keeping the cache in sync. */
     public void add(final Student student) {
         runInTransaction("Could not save new student.", new SqlWork() {
             @Override
@@ -181,7 +178,6 @@ public class StudentRepository extends JdbcRepository<Student> {
         }
     }
 
-    /** Writes student profile/standing/advisor updates without wiping enrollment history. */
     public void save(final Student student) {
         runInTransaction("Could not save student changes.", new SqlWork() {
             @Override
@@ -192,10 +188,6 @@ public class StudentRepository extends JdbcRepository<Student> {
         });
     }
 
-    /**
-     * Atomically locks the target section row, verifies live seat capacity, persists the new
-     * PENDING enrollment and notifications in one transaction, and mutates memory only after commit.
-     */
     public Enrollment submitPendingEnrollment(final Student student,
                                               final CourseSection section,
                                               LocalDate today,
@@ -267,10 +259,6 @@ public class StudentRepository extends JdbcRepository<Student> {
         return enrollment;
     }
 
-    /**
-     * Atomically locks the section row FOR UPDATE, re-verifies live ENROLLED count < capacity,
-     * transitions PENDING -> ENROLLED, inserts notification, and updates memory only after commit.
-     */
     public void approveEnrollmentTransactionally(final AcademicStaff advisor,
                                                  final Student student,
                                                  final Enrollment enrollment,

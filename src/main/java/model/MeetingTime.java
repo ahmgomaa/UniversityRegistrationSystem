@@ -5,11 +5,6 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 
 public class MeetingTime implements Serializable {
-// (DayOfWeek,LocalTime) are design time and Immutable Object.DayOfWeek is an Enum Object==>(فيه ايام الاسبوع من الاخر )
-    // LocalTime startTime=LocalTime.of(12,30) ==>12:30 AM
-    // LocalTime endtTime=LocalTime.parse("12:30") ==>12:30 AM
-    //important method ==>(1.isBefore() ,2.isAfter())
-
 
     private static final long serialVersionUID = 1L;
 

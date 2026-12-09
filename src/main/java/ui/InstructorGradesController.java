@@ -117,7 +117,7 @@ public class InstructorGradesController {
 
         if (identityLabel != null && instructor != null) {
             identityLabel.setText(instructor.getName() + " (" + instructor.getUserId()
-                    + "  •  " + instructor.getDepartment().getName() + ")");
+                    + "  |  " + instructor.getDepartment().getName() + ")");
         }
 
         rosterList.setColumns(new String[] {"STUDENT", "ID", "GRADE / STATUS"},

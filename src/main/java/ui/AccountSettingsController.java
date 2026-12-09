@@ -33,7 +33,7 @@ public class AccountSettingsController {
         UiKit.clearStatus(statusLabel);
         if (accountInfoLabel != null && user != null) {
             accountInfoLabel.setText("Signed in as " + user.getName()
-                    + " (" + user.getUserId() + "  •  " + user.getEmail() + ")");
+                    + " (" + user.getUserId() + "  |  " + user.getEmail() + ")");
         }
     }
 

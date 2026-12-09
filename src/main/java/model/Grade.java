@@ -23,8 +23,6 @@ public class Grade implements Serializable {
         return score;
     }
 
-
-// LetterGrade.fromScore(score) -> score to (A,B+,B,C+,C,D+,D,F)
     public String getLetterGrade() {
         return LetterGrade.fromScore(score).display();
     }
@@ -35,7 +33,7 @@ public class Grade implements Serializable {
 
     public boolean isPassed() {
         return score >= PASS_MARK;
-    }   // score >= 60
+    }
 
     @Override
     public String toString() {

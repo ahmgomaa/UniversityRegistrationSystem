@@ -6,7 +6,7 @@
 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.StaffCatalogController">
     <VBox spacing="14" styleClass="screen">
         <Label styleClass="title" text="Catalog &amp; schedule management" />
-        <Label styleClass="caption" text="REGISTRAR ONLY — Create courses, semesters, sections, and update capacities." wrapText="true" />
+        <Label styleClass="caption" text="REGISTRAR ONLY - Create courses, semesters, sections, and update capacities." wrapText="true" />
 
         <VBox spacing="8" styleClass="card">
             <Label styleClass="section-label" text="CREATE COURSE" />

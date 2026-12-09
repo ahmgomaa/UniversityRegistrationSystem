@@ -16,11 +16,6 @@ import service.RegistrationService;
 import service.ReportService;
 import service.UserService;
 
-/**
- * Holds the objects the whole UI shares: the repositories and the services.
- * The wiring is exactly the same as in Main — the UI never reimplements
- * registration rules, grading, GPA or graduation logic.
- */
 public class AppContext {
 
     private final DepartmentRepository departments;

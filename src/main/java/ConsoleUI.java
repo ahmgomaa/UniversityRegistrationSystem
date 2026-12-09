@@ -707,7 +707,7 @@ public class ConsoleUI {
             return;
         }
         PendingRequest chosen = pending.get(idx);
-        System.out.print("Action — Approve (A) or Reject (R): ");
+        System.out.print("Action - Approve (A) or Reject (R): ");
         String action = readLine();
         if (action == null) {
             return;

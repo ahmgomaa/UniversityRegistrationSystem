@@ -88,9 +88,9 @@ public class StudentCoursesController {
         String confirmTitle = currentStatus == EnrollmentStatus.PENDING
                 ? "Cancel registration request" : "Confirm withdrawal";
         String confirmBody = currentStatus == EnrollmentStatus.PENDING
-                ? "Cancel your pending request for " + code + " — " + name
+                ? "Cancel your pending request for " + code + " - " + name
                         + ", Section " + enrollment.getCourseSection().getSectionNo() + "?"
-                : "Withdraw from " + code + " — " + name + ", Section "
+                : "Withdraw from " + code + " - " + name + ", Section "
                         + enrollment.getCourseSection().getSectionNo()
                         + "?\nYour seat is released. This cannot be undone from the app.";
         if (!UiKit.confirm(confirmTitle, confirmBody)) {

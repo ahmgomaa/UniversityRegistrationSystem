@@ -47,7 +47,6 @@ public class InstructorRepository extends JdbcRepository<Instructor> {
         return null;
     }
 
-    /** Inserts a new user and staff_members row transactionally for an instructor. */
     public void add(final Instructor instructor) {
         runInTransaction("Could not save new instructor.", new SqlWork() {
             @Override

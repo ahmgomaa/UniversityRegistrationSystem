@@ -49,7 +49,6 @@ public class StaffRepository extends JdbcRepository<AcademicStaff> {
         return null;
     }
 
-    /** Inserts a new user and staff_members row transactionally for academic staff. */
     public void add(final AcademicStaff member) {
         runInTransaction("Could not save new staff member.", new SqlWork() {
             @Override

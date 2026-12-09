@@ -16,10 +16,6 @@ import model.exceptions.UnauthorizedActionException;
 import java.util.ArrayList;
 import java.util.Locale;
 
-/**
- * Handles self-service Sign Up, registrar advisor/status updates, and password management
- * for Student, Instructor, and AcademicStaff accounts.
- */
 public class UserService {
 
     private final StudentRepository students;

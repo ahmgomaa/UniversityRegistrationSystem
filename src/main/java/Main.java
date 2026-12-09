@@ -43,7 +43,7 @@ public class Main {
     }
 
     private static void start(Connection connection) throws Exception {
-        // The repositories read from MySQL on first use, so nothing is loaded here.
+
         DepartmentRepository departments = new DepartmentRepository(connection);
         CourseRepository courses = new CourseRepository(connection, departments);
         ProgramRepository programs = new ProgramRepository(connection, departments, courses);

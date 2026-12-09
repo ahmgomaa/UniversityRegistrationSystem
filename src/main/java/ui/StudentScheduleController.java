@@ -163,7 +163,7 @@ public class StudentScheduleController {
                 continue;
             }
             CourseSection sec = e.getCourseSection();
-            String courseText = sec.getCourse().getCourseCode() + " — " + sec.getCourse().getCourseName();
+            String courseText = sec.getCourse().getCourseCode() + " - " + sec.getCourse().getCourseName();
             if (sec.getMeetings().isEmpty()) {
                 slots.add(new ScheduleSlot(DayOfWeek.SUNDAY, LocalTime.MAX, "TBA", "TBA",
                         courseText, sec.getSectionNo(), "TBA",
@@ -174,7 +174,7 @@ public class StudentScheduleController {
                             m.getDay(),
                             m.getStartTime(),
                             m.getDay().name(),
-                            m.getStartTime() + "–" + m.getEndTime(),
+                            m.getStartTime() + "-" + m.getEndTime(),
                             courseText,
                             sec.getSectionNo(),
                             m.getRoom(),

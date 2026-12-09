@@ -51,7 +51,6 @@ public class Program implements Serializable {
             throw new IllegalArgumentException("Number of levels must be positive");
         }
 
-
         this.programId = programId;
         this.name = name.trim();
         this.department = department;

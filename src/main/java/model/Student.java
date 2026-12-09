@@ -91,7 +91,6 @@ public class Student extends User {
         return academicRecord;
     }
 
-
     public void assignAdvisor(AcademicStaff registrar, AcademicStaff staff) throws UnauthorizedActionException {
         if (registrar == null || !registrar.hasRole(StaffRole.REGISTRAR)) {
             throw new UnauthorizedActionException("Only a REGISTRAR can assign an advisor");
@@ -102,7 +101,6 @@ public class Student extends User {
         this.advisor = checkAdvisor(staff);
     }
 
-
     public void updateAcademicStatus(AcademicStaff registrar, AcademicStatus status) throws UnauthorizedActionException {
         if (registrar == null || !registrar.hasRole(StaffRole.REGISTRAR)) {
             throw new UnauthorizedActionException("Only a REGISTRAR can change academic status");
@@ -110,7 +108,6 @@ public class Student extends User {
         applyStanding(status);
     }
 
-    //SET academicStatus for student
     public void applyStanding(AcademicStatus status) {
         if (status == null) {
             throw new IllegalArgumentException("Status must not be null");

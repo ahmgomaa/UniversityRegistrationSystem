@@ -29,9 +29,9 @@ public class StudentTranscriptController {
         try {
             Transcript transcript = context.getReports().transcript(student);
             for (SemesterSummary summary : transcript.getSemesters()) {
-                transcriptList.addGroup(summary.getSemester() + "  •  GPA "
+                transcriptList.addGroup(summary.getSemester() + "  |  GPA "
                         + UiKit.formatGpa(summary.getGpa())
-                        + "  •  " + summary.getRegisteredCredits() + " credits");
+                        + "  |  " + summary.getRegisteredCredits() + " credits");
                 for (Enrollment enrollment : summary.getEnrollments()) {
                     String grade = enrollment.getGrade() == null
                             ? enrollment.getStatus().toString()

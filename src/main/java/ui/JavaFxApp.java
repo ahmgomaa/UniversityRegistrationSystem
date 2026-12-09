@@ -204,17 +204,17 @@ public class JavaFxApp extends Application {
                 Fxml<StudentController> screen = Fxml.load("Student");
                 screen.getController().init(activeContext, this, (Student) user);
                 currentLogin = null;
-                setScreen("Student — " + user.getName(), screen.getRoot());
+                setScreen("Student - " + user.getName(), screen.getRoot());
             } else if (user instanceof Instructor) {
                 Fxml<InstructorController> screen = Fxml.load("Instructor");
                 screen.getController().init(activeContext, this, (Instructor) user);
                 currentLogin = null;
-                setScreen("Instructor — " + user.getName(), screen.getRoot());
+                setScreen("Instructor - " + user.getName(), screen.getRoot());
             } else if (user instanceof AcademicStaff) {
                 Fxml<StaffController> screen = Fxml.load("Staff");
                 screen.getController().init(activeContext, this, (AcademicStaff) user);
                 currentLogin = null;
-                setScreen("Academic Staff — " + user.getName(), screen.getRoot());
+                setScreen("Academic Staff - " + user.getName(), screen.getRoot());
             } else {
                 throw new IllegalArgumentException("Unsupported user account type.");
             }

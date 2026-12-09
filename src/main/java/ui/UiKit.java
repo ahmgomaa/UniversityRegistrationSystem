@@ -168,7 +168,7 @@ public final class UiKit {
                     if (i > 0) {
                         sb.append("\n");
                     }
-                    sb.append("• ").append(regEx.getErrors().get(i));
+                    sb.append("- ").append(regEx.getErrors().get(i));
                 }
                 return sb.toString();
             }

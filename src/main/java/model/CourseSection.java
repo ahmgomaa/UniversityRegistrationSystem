@@ -124,9 +124,6 @@ public class CourseSection implements Serializable, Comparable<CourseSection> {
         return enrolledCount < capacity;
     }
 
-
-
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

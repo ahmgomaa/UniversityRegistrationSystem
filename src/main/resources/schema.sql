@@ -137,7 +137,6 @@ CREATE TABLE IF NOT EXISTS notifications (
     FOREIGN KEY (recipient_id) REFERENCES users(user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- MariaDB 10.1 ignores inline CHECK constraints, so enforce domain invariants via triggers.
 DELIMITER //
 
 DROP TRIGGER IF EXISTS trg_courses_bi //

@@ -47,7 +47,7 @@ public class StudentGraduationController {
                 ArrayList<String> items = new ArrayList<>();
                 items.add("Not eligible for graduation yet:");
                 items.addAll(report.getUnmetReasons());
-                line1.setText(String.join("\n• ", items));
+                line1.setText(String.join("\n- ", items));
                 line2.setVisible(false);
                 line2.setManaged(false);
                 line3.setVisible(false);

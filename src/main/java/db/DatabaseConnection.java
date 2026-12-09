@@ -68,12 +68,10 @@ public class DatabaseConnection {
         }
     }
 
-    /** Connects, creating the database and schema first if they are missing. */
     public static Connection open() throws SQLException, IOException {
         return open(fromProperties());
     }
 
-    /** Connects using the given configuration, creating database and schema if missing. */
     public static Connection open(DatabaseConnection db) throws SQLException, IOException {
         Connection connection = null;
         try {

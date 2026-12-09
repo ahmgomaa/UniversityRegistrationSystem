@@ -61,11 +61,11 @@ public class StudentHomeController {
                 ? "Unassigned" : student.getAdvisor().getName();
 
         titleLabel.setText("Welcome, " + student.getName());
-        identityLabel.setText(student.getName() + "  •  " + student.getUserId()
-                + "  •  " + student.getProgram().getName());
+        identityLabel.setText(student.getName() + "  |  " + student.getUserId()
+                + "  |  " + student.getProgram().getName());
         standingLabel.setText("Academic status: " + student.getAcademicStatus()
-                + "  •  Level " + student.getLevel()
-                + "  •  Advisor: " + advisorText);
+                + "  |  Level " + student.getLevel()
+                + "  |  Advisor: " + advisorText);
         cgpaValue.setText(UiKit.formatGpa(cgpa));
         creditsValue.setText(earned + " / " + required);
         creditsProgress.setProgress(required == 0 ? 0 : Math.min(1.0, (double) earned / required));

@@ -150,7 +150,7 @@ public class StudentRegisterController {
         showPane(semesterPane, regStep == 1);
         showPane(sectionPane, regStep == 2);
         showPane(confirmPane, regStep == 3);
-        titleLabel.setText("Register — Step " + regStep + " of 3");
+        titleLabel.setText("Register - Step " + regStep + " of 3");
         markStep(step1Label, regStep == 1);
         markStep(step2Label, regStep == 2);
         markStep(step3Label, regStep == 3);
@@ -234,14 +234,14 @@ public class StudentRegisterController {
     }
 
     private void fillDetail() {
-        detailCourse.setText(regSection.getCourse().getCourseCode() + " — "
+        detailCourse.setText(regSection.getCourse().getCourseCode() + " - "
                 + regSection.getCourse().getCourseName());
         detailSection.setText("Section " + regSection.getSectionNo()
-                + "  •  " + regSection.getCourse().getCreditHours() + " credits"
-                + "  •  " + regSemester);
+                + "  |  " + regSection.getCourse().getCreditHours() + " credits"
+                + "  |  " + regSemester);
         detailInstructor.setText("Instructor: " + regSection.getInstructor().getName());
         detailSchedule.setText("Schedule: "
-                + UiKit.formatMeetings(regSection, "  •  ", "to be announced"));
+                + UiKit.formatMeetings(regSection, "  |  ", "to be announced"));
         try {
             int seatsLeft = context.getRegistration().seatsLeft(regSection);
             detailSeats.setText(seatsLeft <= 0 ? "This section is full."
@@ -306,7 +306,7 @@ public class StudentRegisterController {
             UiKit.showStatus(statusLabel, true,
                     "Registration request submitted for " + code + " section "
                             + regSection.getSectionNo() + ". Pending advisor approval.");
-            titleLabel.setText("Register — Done");
+            titleLabel.setText("Register - Done");
             confirmButton.setVisible(false);
             confirmButton.setManaged(false);
             chooseAnotherButton.setVisible(false);

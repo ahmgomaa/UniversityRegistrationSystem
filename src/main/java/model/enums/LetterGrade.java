@@ -2,7 +2,6 @@ package model.enums;
 
 public enum LetterGrade {
 
-    //كائنات معموله و جاهزه
     A(4.0, 90),
     B_PLUS(3.5, 85), B(3.0, 80),
     C_PLUS(2.5, 75), C(2.0, 70),
@@ -21,7 +20,6 @@ public enum LetterGrade {
         return points;
     }
 
-    //fromScore(double score) ==> التقدير الي حرف
     public static LetterGrade fromScore(double score) {
         for (LetterGrade g : values()) {
             if (score >= g.minScore) {
@@ -31,7 +29,6 @@ public enum LetterGrade {
         return F;
     }
 
-    //B_PLUS --> B+
     public String display() {
         return name().replace("_PLUS", "+");
     }

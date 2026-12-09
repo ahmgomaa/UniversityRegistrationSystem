@@ -54,7 +54,6 @@ public class NotificationRepository extends JdbcRepository<Notification> {
         return result;
     }
 
-    /** Stores a new notification and keeps the cache in sync when it is loaded. */
     public void add(Notification notification) {
         try {
             insertRow(connection, notification);
@@ -65,7 +64,6 @@ public class NotificationRepository extends JdbcRepository<Notification> {
         recordInCache(notification);
     }
 
-    /** Inserts a notification row using a caller-owned transactional connection. */
     public void insertRow(Connection conn, Notification notification) throws SQLException {
         if (conn == null || notification == null) {
             return;
@@ -79,7 +77,6 @@ public class NotificationRepository extends JdbcRepository<Notification> {
         }
     }
 
-    /** Appends a notification to the in-memory cache if already loaded. */
     public void recordInCache(Notification notification) {
         if (notification != null && isLoaded()) {
             findAll().add(notification);

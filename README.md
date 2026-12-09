@@ -1,15 +1,15 @@
 # University Registration System
 
-A Java console application that manages university course registration — students register in course sections, instructors record grades, and academic staff manage students, all backed by a MySQL database.
+A Java console and JavaFX application that manages university course registration - students register in course sections, instructors record grades, and academic staff manage students, all backed by a MySQL database.
 
 Built for COMP 301 (Advanced Programming) at Ain Shams University.
 
 ## What it does
 
-- **Browse sections & Sign Up** — visitors can view offered course sections by semester or create a new Student, Instructor, or Academic Staff account via self-service Sign Up.
-- **Students** — sign in, register in course sections, view weekly schedule & export registration receipt, withdraw from enrollments, view the transcript and graduation eligibility, read notifications, and change password.
-- **Instructors** — view sections & rosters (with search + grade-sheet export), record grades, view teaching schedule (+ export), send section announcements & view inbox, view section statistics & grade distributions, and change password.
-- **Academic staff** — view/search students, review approvals (advisor), update student standing, assign advisors, view rosters, manage courses/sections/capacities/semesters, and change password.
+- **Browse sections & Sign Up** - visitors can view offered course sections by semester or create a new Student, Instructor, or Academic Staff account via self-service Sign Up.
+- **Students** - sign in, register in course sections, view weekly schedule & export registration receipt, withdraw from enrollments, view the transcript and graduation eligibility, read notifications, and change password.
+- **Instructors** - view sections & rosters (with search + grade-sheet export), record grades, view teaching schedule (+ export), send section announcements & view inbox, view section statistics & grade distributions, and change password.
+- **Academic staff** - view/search students, review approvals (advisor), update student standing, assign advisors, view rosters, manage courses/sections/capacities/semesters, and change password.
 
 ### Registration rules
 
@@ -33,7 +33,7 @@ If any rule fails, the system reports every failed rule at once.
 
 ## How it is built
 
-Layered architecture — each layer depends only on the layers below it.
+Layered architecture - each layer depends only on the layers below it.
 
 | Layer | Package / class | Responsibility |
 | --- | --- | --- |
@@ -43,11 +43,11 @@ Layered architecture — each layer depends only on the layers below it.
 | Domain model | `model`, `model.enums` | Serializable students, courses, sections, enrollments, grades, and `Comparable`/`Comparator` ordering. |
 | Data access | `data`, `db` | JDBC repositories (`Connection`-backed) and schema initializer. |
 
-The full design — class structure, relationships, the 13-table database schema, and the object-oriented concepts applied — is in [`docs/Project_Report.md`](docs/Project_Report.md). The class diagram is in [`UML-diagram.pdf`](UML-diagram.pdf).
+The full design - class structure, relationships, the 13-table database schema, and the object-oriented concepts applied - is in [`docs/Project_Report.md`](docs/Project_Report.md). The class diagram is in [`UML-diagram.pdf`](UML-diagram.pdf).
 
 ## Run the JavaFX UI
 
-The graphical interface uses pure OpenJFX (FXML + CSS) aligned with COMP 301 Lectures 1–9. Run it with:
+The graphical interface uses JavaFX (FXML and CSS). Run it with:
 
 ```bash
 mvn javafx:run
@@ -72,7 +72,7 @@ The console version still works as before: `mvn exec:java` runs `Main`.
    db.password=
    ```
 
-   Environment variables can override these settings — see `DatabaseConnection`.
+   Environment variables can override these settings - see `DatabaseConnection`.
 3. On the first run the application creates the database if it is missing, runs `schema.sql`, and loads the sample data from `demo_data.sql`.
 
 ## Run
@@ -91,20 +91,20 @@ Replace `mysql-connector-j.jar` with the path to your Connector/J jar.
 
 ```text
 src/main/java/
-├── Main.java            # CLI entry point
-├── ConsoleUI.java       # Console menus for all four user types
-├── data/                # JDBC repositories for every table
-├── db/                  # DatabaseConnection, SchemaInitializer
-├── model/               # User, Student, Instructor, AcademicStaff, Course, CourseSection, ...
-├── model/enums/         # AcademicStatus, EnrollmentStatus, Term, StaffRole, LetterGrade
-├── model/exceptions/    # Domain and authorization exceptions
-├── service/             # RegistrationService, GradingService, CatalogAdminService, ...
-└── ui/                  # JavaFxApp, controllers, RowTable, UiKit
+|- Main.java            (CLI entry point)
+|- ConsoleUI.java       (Console menus for all user types)
+|- data/                (JDBC repositories for every table)
+|- db/                  (DatabaseConnection, SchemaInitializer)
+|- model/               (User, Student, Instructor, AcademicStaff, Course, CourseSection, ...)
+|- model/enums/         (AcademicStatus, EnrollmentStatus, Term, StaffRole, LetterGrade)
+|- model/exceptions/    (Domain and authorization exceptions)
+|- service/             (RegistrationService, GradingService, CatalogAdminService, ...)
+\- ui/                  (JavaFxApp, controllers, RowTable, UiKit)
 src/main/resources/
-├── db.properties        # Database connection settings
-├── schema.sql           # Database schema (13 tables)
-└── demo_data.sql        # Sample data loaded on first run
+|- db.properties        (Database connection settings)
+|- schema.sql           (Database schema - 13 tables)
+\- demo_data.sql        (Sample data loaded on first run)
 docs/
-└── Project_Report.md    # Full project report
-UML-diagram.pdf          # Class diagram
+\- Project_Report.md    (Full project report)
+UML-diagram.pdf         (Class diagram)
 ```

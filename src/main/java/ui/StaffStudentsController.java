@@ -168,10 +168,10 @@ public class StaffStudentsController {
         String advisor = student.getAdvisor() == null
                 ? "No advisor" : student.getAdvisor().getName();
         return student.getName() + " (" + student.getUserId() + ")"
-                + "  •  " + student.getAcademicStatus()
-                + "  •  CGPA " + UiKit.formatGpa(
+                + "  |  " + student.getAcademicStatus()
+                + "  |  CGPA " + UiKit.formatGpa(
                         student.getAcademicRecord().calculateCGPA())
-                + "  •  " + student.getProgram().getName()
-                + "  •  Advisor: " + advisor;
+                + "  |  " + student.getProgram().getName()
+                + "  |  Advisor: " + advisor;
     }
 }

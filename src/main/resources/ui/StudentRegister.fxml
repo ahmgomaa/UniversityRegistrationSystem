@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox fx:controller="ui.StudentRegisterController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
-    <Label fx:id="titleLabel" styleClass="title" text="Register — Step 1 of 3" />
+    <Label fx:id="titleLabel" styleClass="title" text="Register - Step 1 of 3" />
     <HBox fx:id="stepBox" spacing="8">
         <Label fx:id="step1Label" styleClass="step-pill, step-pill-active" text="1. Semester" />
         <Label fx:id="step2Label" styleClass="step-pill" text="2. Section" />

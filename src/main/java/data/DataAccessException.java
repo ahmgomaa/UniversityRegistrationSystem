@@ -1,6 +1,5 @@
 package data;
 
-/** Thrown when a database read or write fails. */
 public class DataAccessException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

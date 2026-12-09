@@ -10,7 +10,7 @@
     </padding>
     <VBox alignment="TOP_CENTER" maxWidth="460" prefWidth="460" spacing="14">
         <Label styleClass="large-title" text="University Registration" />
-        <Label alignment="CENTER" maxWidth="420" styleClass="caption" text="Register for courses, track your transcript and stay on top of graduation — all in one place." textAlignment="CENTER" wrapText="true" />
+        <Label alignment="CENTER" maxWidth="420" styleClass="caption" text="Register for courses, track your transcript and stay on top of graduation - all in one place." textAlignment="CENTER" wrapText="true" />
         <VBox maxWidth="420" spacing="10" styleClass="card">
             <TextField fx:id="idField" id="login-id-field" onAction="#onSignIn" promptText="User ID (e.g. CS-1001, IN-101, AS-101)" />
             <PasswordField fx:id="passwordField" id="login-password-field" onAction="#onSignIn" promptText="Password (4 digits)" />

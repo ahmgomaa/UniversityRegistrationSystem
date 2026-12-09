@@ -13,10 +13,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Ensures the schema tables/triggers exist and seeds demo data only on a fresh empty database.
- * Never mutates or deletes existing user/enrollment data on startup.
- */
 public class SchemaInitializer {
 
     private static final String[] REQUIRED_TABLES = {

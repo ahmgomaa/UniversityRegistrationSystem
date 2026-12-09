@@ -39,7 +39,7 @@
         <Label fx:id="doneLabel" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="card" visible="false" wrapText="true" />
         <VBox fx:id="formCard" spacing="10" styleClass="card">
             <Label fx:id="whoLabel" wrapText="true" />
-            <TextField fx:id="scoreField" id="instructor-score-field" onAction="#onRecord" promptText="Score (0–100)" />
+            <TextField fx:id="scoreField" id="instructor-score-field" onAction="#onRecord" promptText="Score (0-100)" />
             <Button id="instructor-record-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRecord" styleClass="primary-button" text="Record Grade" />
         </VBox>
     </VBox>

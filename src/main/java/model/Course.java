@@ -10,7 +10,7 @@ public class Course implements Serializable, Comparable<Course> {
     private final String courseCode;
     private final String courseName;
     private final int creditHours;
-    private final ArrayList<Course> prerequisites; //??
+    private final ArrayList<Course> prerequisites;
     private final Department department;
 
     public Course(String courseCode, String courseName, int creditHours,

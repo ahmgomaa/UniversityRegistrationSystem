@@ -74,7 +74,7 @@ public class StaffApprovalsController {
                 requestsList.addRow(new String[] {
                         student.getName(),
                         student.getUserId(),
-                        section.getCourse().getCourseCode() + " — " + section.getCourse().getCourseName(),
+                        section.getCourse().getCourseCode() + " - " + section.getCourse().getCourseName(),
                         String.valueOf(section.getSectionNo()),
                         section.getSemester().toString(),
                         enrollment.getEnrolledOn().toString()

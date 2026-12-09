@@ -21,9 +21,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Registrar-only administration service for courses, prerequisites, semesters, sections, and capacities.
- */
 public class CatalogAdminService {
 
     private final CourseRepository courses;

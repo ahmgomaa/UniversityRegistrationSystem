@@ -192,7 +192,7 @@ public class BrowseController {
     private HBox sectionRow(CourseSection section, int seatsLeft) {
         Label course = UiKit.columnLabel(
                 section.getCourse().getCourseCode()
-                        + " — " + section.getCourse().getCourseName()
+                        + " - " + section.getCourse().getCourseName()
                         + " (" + section.getCourse().getCreditHours() + " cr)",
                 COL_COURSE);
         course.setFont(UiKit.textFont(javafx.scene.text.FontWeight.SEMI_BOLD, 13));
