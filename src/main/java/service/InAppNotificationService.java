@@ -15,8 +15,16 @@ public class InAppNotificationService {
         this.notifications = notifications;
     }
 
+    public Notification build(User user, String message) {
+        return new Notification(user, message, LocalDateTime.now().withNano(0));
+    }
+
+    public NotificationRepository getRepository() {
+        return notifications;
+    }
+
     public void notify(User user, String message) {
-        notifications.add(new Notification(user, message, LocalDateTime.now().withNano(0)));
+        notifications.add(build(user, message));
     }
 
     public ArrayList<Notification> getInbox(User user) {
