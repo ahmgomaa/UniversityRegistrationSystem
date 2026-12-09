@@ -1,13 +1,14 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import model.AcademicStaff;
 import model.Student;
 import model.enums.StaffRole;
+import model.exceptions.UnauthorizedActionException;
 
 import java.util.ArrayList;
 
@@ -20,12 +21,17 @@ public class StaffAdvisorController {
     private ComboBox<AcademicStaff> advisorBox;
 
     @FXML
+    private Button assignButton;
+
+    @FXML
     private Label statusLabel;
 
     private AppContext context;
+    private AcademicStaff staff;
 
-    public void init(AppContext context, Student selected) {
+    public void init(AppContext context, AcademicStaff staff, Student selected) {
         this.context = context;
+        this.staff = staff;
         UiKit.clearStatus(statusLabel);
         try {
             studentBox.setItems(FXCollections.observableArrayList(
@@ -47,10 +53,13 @@ public class StaffAdvisorController {
                 UiKit.showStatus(statusLabel, false,
                         "No academic staff members with the ADVISOR role are available.");
             }
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        }
+
+        if (staff == null || !staff.hasRole(StaffRole.REGISTRAR)) {
+            assignButton.setDisable(true);
+            UiKit.showStatus(statusLabel, false, "Only a REGISTRAR can assign advisors.");
         }
     }
 
@@ -70,32 +79,15 @@ public class StaffAdvisorController {
             UiKit.showStatus(statusLabel, false, "Select both a student and an advisor first.");
             return;
         }
-        AcademicStaff previousAdvisor = student.getAdvisor();
         try {
-            student.assignAdvisor(advisor);
-            context.getStudents().save(student);
-            if (SaveCheck.studentSaved(student.getUserId(),
-                    student.getAcademicStatus().name(), advisor.getUserId())) {
-                UiKit.showStatus(statusLabel, true, "Assigned " + advisor.getName()
-                        + " (" + advisor.getUserId() + ") to " + student.getName() + ".");
-            } else {
-                if (previousAdvisor != null) {
-                    student.assignAdvisor(previousAdvisor);
-                }
-                UiKit.showStatus(statusLabel, false,
-                        "The advisor assignment could not be verified in the database. Please try again.");
-            }
+            context.getUsers().assignAdvisor(staff, student, advisor);
+            UiKit.showStatus(statusLabel, true, "Assigned " + advisor.getName()
+                    + " (" + advisor.getUserId() + ") to " + student.getName() + ".");
+        } catch (UnauthorizedActionException ex) {
+            UiKit.showStatus(statusLabel, false, ex.getMessage());
         } catch (IllegalArgumentException ex) {
             UiKit.showStatus(statusLabel, false, ex.getMessage());
-        } catch (DataAccessException ex) {
-            if (previousAdvisor != null) {
-                student.assignAdvisor(previousAdvisor);
-            }
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
-            if (previousAdvisor != null) {
-                student.assignAdvisor(previousAdvisor);
-            }
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
     }

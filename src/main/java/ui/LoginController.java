@@ -1,14 +1,11 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import model.User;
-
-import java.util.Locale;
 
 public class LoginController {
 
@@ -48,7 +45,7 @@ public class LoginController {
         }
         try {
             this.context = app.ensureContext();
-            User user = findUserById(id);
+            User user = context.getUsers().findUserByIdIgnoreCase(id);
             if (user == null || !user.verifyPassword(password)) {
                 if (!password.matches("\\d{4}")) {
                     UiKit.showStatus(errorLabel, false,
@@ -59,8 +56,17 @@ public class LoginController {
                 return;
             }
             app.signedIn(user);
-        } catch (DataAccessException | IllegalArgumentException ex) {
+        } catch (Exception ex) {
             UiKit.showStatus(errorLabel, false, UiKit.friendlyError(ex));
+        }
+    }
+
+    @FXML
+    private void onSignUp() {
+        UiKit.clearStatus(errorLabel);
+        try {
+            this.context = app.ensureContext();
+            app.showSignUp();
         } catch (Exception ex) {
             UiKit.showStatus(errorLabel, false, UiKit.friendlyError(ex));
         }
@@ -72,34 +78,8 @@ public class LoginController {
         try {
             this.context = app.ensureContext();
             app.showBrowse();
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            UiKit.showStatus(errorLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             UiKit.showStatus(errorLabel, false, UiKit.friendlyError(ex));
         }
-    }
-
-    private User findUserById(String id) {
-        User user = lookupExact(id);
-        if (user != null) {
-            return user;
-        }
-        String upper = id.toUpperCase(Locale.ROOT);
-        if (!upper.equals(id)) {
-            return lookupExact(upper);
-        }
-        return null;
-    }
-
-    private User lookupExact(String id) {
-        User user = context.getStudents().findById(id);
-        if (user != null) {
-            return user;
-        }
-        user = context.getInstructors().findById(id);
-        if (user != null) {
-            return user;
-        }
-        return context.getStaff().findById(id);
     }
 }

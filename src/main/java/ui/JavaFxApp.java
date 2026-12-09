@@ -1,7 +1,5 @@
 package ui;
 
-import atlantafx.base.theme.CupertinoDark;
-import atlantafx.base.theme.CupertinoLight;
 import data.CourseRepository;
 import data.DepartmentRepository;
 import data.InstructorRepository;
@@ -13,13 +11,13 @@ import data.StaffRepository;
 import data.StudentRepository;
 import db.DatabaseConnection;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import model.AcademicStaff;
 import model.Instructor;
 import model.Student;
 import model.User;
+import service.CatalogAdminService;
 import service.GradingService;
 import service.GraduationService;
 import service.InAppNotificationService;
@@ -38,7 +36,6 @@ public class JavaFxApp extends Application {
     private ShellController shell;
     private LoginController currentLogin;
     private boolean darkAppearance;
-    private User signedInUser;
 
     public static void main(String[] args) {
         launch(args);
@@ -46,14 +43,10 @@ public class JavaFxApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        Thread.currentThread().setUncaughtExceptionHandler((thread, throwable) -> {
-            throwable.printStackTrace();
-            Platform.runLater(() -> UiKit.error("Application Error", UiKit.friendlyError(throwable)));
-        });
-
-        Application.setUserAgentStylesheet(new CupertinoLight().getUserAgentStylesheet());
         this.stage = primaryStage;
         stage.setTitle("University Registration System");
+        stage.setMinWidth(860);
+        stage.setMinHeight(580);
 
         String startupError = null;
         try {
@@ -67,6 +60,7 @@ public class JavaFxApp extends Application {
             shell = shellScreen.getController();
             shell.init(this);
             Scene scene = new Scene(shellScreen.getRoot(), 1020, 700);
+            scene.getStylesheets().add(getClass().getResource("/ui/ui.css").toExternalForm());
             stage.setScene(scene);
             showLogin();
             if (startupError != null && currentLogin != null) {
@@ -74,8 +68,7 @@ public class JavaFxApp extends Application {
             }
             stage.show();
             if (startupError != null) {
-                final String dialogMessage = startupError;
-                Platform.runLater(() -> UiKit.error("Database Connection Error", dialogMessage));
+                UiKit.error("Database Connection Error", startupError);
             }
         } catch (Exception e) {
             UiKit.error("Cannot start application", UiKit.friendlyError(e));
@@ -112,7 +105,7 @@ public class JavaFxApp extends Application {
         if (connection != null) {
             try {
                 connection.close();
-            } catch (SQLException ignored) {
+            } catch (Exception ignored) {
             }
             connection = null;
         }
@@ -142,9 +135,11 @@ public class JavaFxApp extends Application {
         ReportService reports = new ReportService();
         UserService users =
                 new UserService(students, instructors, staff, notifications);
+        CatalogAdminService catalogAdmin =
+                new CatalogAdminService(courses, semesters, sections, students);
 
-        return new AppContext(departments, programs, students, instructors, staff, sections,
-                semesters, notifications, registration, grading, graduation, reports, users);
+        return new AppContext(departments, courses, programs, students, instructors, staff, sections,
+                semesters, notifications, registration, grading, graduation, reports, users, catalogAdmin);
     }
 
     public void toggleAppearance() {
@@ -158,11 +153,6 @@ public class JavaFxApp extends Application {
                 stage.getScene().getRoot().getStyleClass().remove("dark");
             }
         }
-        if (darkAppearance) {
-            Application.setUserAgentStylesheet(new CupertinoDark().getUserAgentStylesheet());
-        } else {
-            Application.setUserAgentStylesheet(new CupertinoLight().getUserAgentStylesheet());
-        }
     }
 
     public boolean isDarkAppearance() {
@@ -174,11 +164,22 @@ public class JavaFxApp extends Application {
     }
 
     public void showLogin() {
-        signedInUser = null;
         Fxml<LoginController> screen = Fxml.load("Login");
         currentLogin = screen.getController();
         currentLogin.init(context, this);
         setScreen("University Registration", screen.getRoot());
+    }
+
+    public void showSignUp() {
+        try {
+            AppContext activeContext = ensureContext();
+            Fxml<SignUpController> screen = Fxml.load("SignUp");
+            screen.getController().init(activeContext, this);
+            currentLogin = null;
+            setScreen("Create Account", screen.getRoot());
+        } catch (Exception e) {
+            throw new IllegalStateException(UiKit.friendlyError(e), e);
+        }
     }
 
     public void showBrowse() {
@@ -202,19 +203,16 @@ public class JavaFxApp extends Application {
             if (user instanceof Student) {
                 Fxml<StudentController> screen = Fxml.load("Student");
                 screen.getController().init(activeContext, this, (Student) user);
-                signedInUser = user;
                 currentLogin = null;
                 setScreen("Student — " + user.getName(), screen.getRoot());
             } else if (user instanceof Instructor) {
                 Fxml<InstructorController> screen = Fxml.load("Instructor");
                 screen.getController().init(activeContext, this, (Instructor) user);
-                signedInUser = user;
                 currentLogin = null;
                 setScreen("Instructor — " + user.getName(), screen.getRoot());
             } else if (user instanceof AcademicStaff) {
                 Fxml<StaffController> screen = Fxml.load("Staff");
                 screen.getController().init(activeContext, this, (AcademicStaff) user);
-                signedInUser = user;
                 currentLogin = null;
                 setScreen("Academic Staff — " + user.getName(), screen.getRoot());
             } else {
@@ -231,9 +229,5 @@ public class JavaFxApp extends Application {
         } catch (Exception e) {
             UiKit.error("Sign Out Error", UiKit.friendlyError(e));
         }
-    }
-
-    public User getSignedInUser() {
-        return signedInUser;
     }
 }
