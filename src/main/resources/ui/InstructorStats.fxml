@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="ui.InstructorStatsController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label styleClass="title" text="Section Statistics" HBox.hgrow="ALWAYS" />
+        <Button fx:id="exportButton" id="instructor-stats-export" mnemonicParsing="false" onAction="#onExportReport" styleClass="plain-button" text="Export Report (.txt)" />
+    </HBox>
+    <VBox spacing="10" styleClass="card">
+        <Label styleClass="section-label" text="SECTION" />
+        <ComboBox fx:id="sectionBox" id="instructor-stats-section" maxWidth="Infinity" onAction="#onSectionChosen" />
+    </VBox>
+    <HBox spacing="12">
+        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <Label fx:id="averageValue" styleClass="stat-value, accent-text" text="0.00" />
+            <Label styleClass="stat-caption" text="AVG SCORE" />
+        </VBox>
+        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <Label fx:id="passRateValue" styleClass="stat-value, green-text" text="0%" />
+            <Label styleClass="stat-caption" text="PASS RATE" />
+        </VBox>
+        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <Label fx:id="rangeValue" styleClass="stat-value, orange-text" text="0 / 0" />
+            <Label styleClass="stat-caption" text="HIGH / LOW" />
+        </VBox>
+        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <Label fx:id="countsValue" styleClass="stat-value, gray-text" text="0 / 0" />
+            <Label styleClass="stat-caption" text="GRADED / ACTIVE" />
+        </VBox>
+    </HBox>
+    <Label styleClass="section-label" text="GRADE DISTRIBUTION" />
+    <ScrollPane fx:id="distListScroll" id="instructor-stats-dist" fitToWidth="true" hbarPolicy="NEVER" minHeight="180" prefHeight="280" styleClass="row-table" VBox.vgrow="ALWAYS" />
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+</VBox>

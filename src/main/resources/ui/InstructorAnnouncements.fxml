@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="ui.InstructorAnnouncementsController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <Label styleClass="title" text="Announcements &amp; Inbox" />
+    <VBox spacing="10" styleClass="card">
+        <Label styleClass="section-label" text="TARGET SECTION" />
+        <ComboBox fx:id="sectionBox" id="instructor-announce-section" maxWidth="Infinity" onAction="#onSectionChosen" />
+        <Label fx:id="recipientInfoLabel" styleClass="caption" wrapText="true" />
+        <Label styleClass="section-label" text="ANNOUNCEMENT MESSAGE (MAX 400 CHARS)" />
+        <TextArea fx:id="messageArea" id="instructor-announce-message" prefRowCount="3" promptText="Write an announcement for enrolled students in this section..." wrapText="true" />
+        <Button fx:id="sendButton" id="instructor-announce-send" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSend" styleClass="primary-button" text="Send Announcement to Enrolled Students" />
+        <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+    </VBox>
+    <Label styleClass="section-label" text="MY NOTIFICATIONS INBOX" />
+    <ScrollPane fx:id="inboxListScroll" id="instructor-inbox-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="140" prefHeight="220" styleClass="row-table" VBox.vgrow="ALWAYS" />
+</VBox>
