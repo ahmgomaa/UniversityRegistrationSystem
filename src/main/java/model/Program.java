@@ -1,8 +1,11 @@
 package model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Program {
+public class Program implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final int programId;
     private final String name;
@@ -135,10 +138,6 @@ public class Program {
         return numberOfLevels;
     }
 
-    public boolean isRequired(Course course) {
-        return requiredCourses.contains(course);
-    }
-
     public boolean isElective(Course course) {
         return electiveCourses.contains(course);
     }
@@ -172,6 +171,14 @@ public class Program {
                     && this.department.equals(other.department);
         }
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = 17;
+        result = 31 * result + (name == null ? 0 : name.hashCode());
+        result = 31 * result + (department == null ? 0 : department.hashCode());
+        return result;
     }
 
     @Override

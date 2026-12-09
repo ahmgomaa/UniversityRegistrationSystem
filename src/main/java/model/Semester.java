@@ -2,9 +2,12 @@ package model;
 
 import model.enums.Term;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
-public class Semester implements Comparable<Semester> {
+public class Semester implements Comparable<Semester>, Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String semesterId;
     private final Term term;
@@ -33,7 +36,11 @@ public class Semester implements Comparable<Semester> {
         if (withdrawalDeadline.isBefore(startDate) || withdrawalDeadline.isAfter(endDate)) {
             throw new IllegalArgumentException("Withdrawal deadline must be within semester dates");
         }
-        this.semesterId = semesterId.trim();
+        String cleanId = semesterId.trim();
+        if (cleanId.length() > 20) {
+            throw new IllegalArgumentException("Semester ID must not exceed 20 characters");
+        }
+        this.semesterId = cleanId;
         this.term = term;
         this.year = year;
         this.startDate = startDate;
@@ -74,7 +81,8 @@ public class Semester implements Comparable<Semester> {
         if (date == null) {
             throw new IllegalArgumentException("Date must not be null");
         }
-        return !date.isBefore(startDate) && !date.isAfter(withdrawalDeadline);
+        return registrationPeriod.isOpen(date)
+                || (!date.isBefore(startDate) && !date.isAfter(withdrawalDeadline));
     }
 
     public boolean contains(LocalDate date) {
@@ -102,6 +110,11 @@ public class Semester implements Comparable<Semester> {
             return this.semesterId.equals(other.semesterId);
         }
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return semesterId == null ? 0 : semesterId.hashCode();
     }
     @Override
     public String toString() {

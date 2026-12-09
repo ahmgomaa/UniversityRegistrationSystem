@@ -6,6 +6,8 @@ import model.exceptions.UnauthorizedActionException;
 
 public class Student extends User {
 
+    private static final long serialVersionUID = 1L;
+
     private final String studentNumber;
     private final int admissionYear;
     private final AcademicRecord academicRecord;
@@ -90,7 +92,10 @@ public class Student extends User {
     }
 
 
-    public void assignAdvisor(AcademicStaff staff) {
+    public void assignAdvisor(AcademicStaff registrar, AcademicStaff staff) throws UnauthorizedActionException {
+        if (registrar == null || !registrar.hasRole(StaffRole.REGISTRAR)) {
+            throw new UnauthorizedActionException("Only a REGISTRAR can assign an advisor");
+        }
         if (staff == null) {
             throw new IllegalArgumentException("Advisor must not be null");
         }

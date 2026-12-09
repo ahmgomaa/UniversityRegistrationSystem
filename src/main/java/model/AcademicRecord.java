@@ -3,9 +3,13 @@ package model;
 import model.enums.EnrollmentStatus;
 import model.exceptions.InvalidEnrollmentException;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashSet;
 
-public class AcademicRecord {
+public class AcademicRecord implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final ArrayList<Enrollment> enrollments;
 
@@ -52,7 +56,8 @@ public class AcademicRecord {
 
     public boolean hasEnrolledIn(Course course, Semester semester) {
         for (Enrollment e : enrollments) {
-            if (e.getStatus() == EnrollmentStatus.REJECTED) {
+            if (e.getStatus() == EnrollmentStatus.REJECTED
+                    || e.getStatus() == EnrollmentStatus.WITHDRAWN) {
                 continue;
             }
             Course sectionCourse = e.getCourseSection().getCourse();
@@ -87,9 +92,13 @@ public class AcademicRecord {
 
     public int getEarnedCredits() {
         int credits = 0;
+        HashSet<String> countedCourses = new HashSet<String>();
         for (Enrollment e : enrollments) {
             if (e.hasPassed()) {
-                credits += e.getCourseSection().getCourse().getCreditHours();
+                Course course = e.getCourseSection().getCourse();
+                if (countedCourses.add(course.getCourseCode())) {
+                    credits += course.getCreditHours();
+                }
             }
         }
         return credits;

@@ -1,15 +1,18 @@
 package model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class CourseSection {
+public class CourseSection implements Serializable, Comparable<CourseSection> {
+
+    private static final long serialVersionUID = 1L;
 
     private final String sectionId;
     private final Course course;
     private final Instructor instructor;
     private final Semester semester;
     private final String sectionNo;
-    private final int capacity;
+    private int capacity;
     private final ArrayList<MeetingTime> meetings;
 
     public CourseSection(String sectionId, Course course, Instructor instructor,
@@ -27,11 +30,19 @@ public class CourseSection {
         if (capacity < 0) {
             throw new IllegalArgumentException("Capacity must not be negative");
         }
-        this.sectionId = sectionId.trim();
+        String cleanId = sectionId.trim();
+        String cleanNo = sectionNo.trim();
+        if (cleanId.length() > 30) {
+            throw new IllegalArgumentException("Section ID must not exceed 30 characters");
+        }
+        if (cleanNo.length() > 5) {
+            throw new IllegalArgumentException("Section number must not exceed 5 characters");
+        }
+        this.sectionId = cleanId;
         this.course = course;
         this.instructor = instructor;
         this.semester = semester;
-        this.sectionNo = sectionNo.trim();
+        this.sectionNo = cleanNo;
         this.capacity = capacity;
 
         this.meetings = new ArrayList<>();
@@ -67,6 +78,13 @@ public class CourseSection {
 
     public int getCapacity() {
         return capacity;
+    }
+
+    public void updateCapacity(int newCapacity) {
+        if (newCapacity <= 0) {
+            throw new IllegalArgumentException("Capacity must be positive");
+        }
+        this.capacity = newCapacity;
     }
 
     public ArrayList<MeetingTime> getMeetings() {
@@ -119,6 +137,23 @@ public class CourseSection {
             return this.sectionId.equals(other.sectionId);
         }
         return false;
+    }
+
+    @Override
+    public int compareTo(CourseSection other) {
+        if (other == null) {
+            return 1;
+        }
+        int courseCmp = this.course.compareTo(other.course);
+        if (courseCmp != 0) {
+            return courseCmp;
+        }
+        return this.sectionNo.compareToIgnoreCase(other.sectionNo);
+    }
+
+    @Override
+    public int hashCode() {
+        return sectionId == null ? 0 : sectionId.hashCode();
     }
 
     @Override

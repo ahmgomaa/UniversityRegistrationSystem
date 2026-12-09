@@ -21,10 +21,6 @@ public enum LetterGrade {
         return points;
     }
 
-    public int getMinScore() {
-        return minScore;
-    }
-
     //fromScore(double score) ==> التقدير الي حرف
     public static LetterGrade fromScore(double score) {
         for (LetterGrade g : values()) {

@@ -1,8 +1,11 @@
 package model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Course {
+public class Course implements Serializable, Comparable<Course> {
+
+    private static final long serialVersionUID = 1L;
 
     private final String courseCode;
     private final String courseName;
@@ -24,16 +27,24 @@ public class Course {
         if (department == null) {
             throw new IllegalArgumentException("Department must not be null");
         }
-        this.courseCode = courseCode.trim().toUpperCase();
-        this.courseName = courseName.trim();
+        String cleanCode = courseCode.trim().toUpperCase();
+        String cleanName = courseName.trim();
+        if (cleanCode.length() > 10) {
+            throw new IllegalArgumentException("Course code must not exceed 10 characters");
+        }
+        if (cleanName.length() > 100) {
+            throw new IllegalArgumentException("Course name must not exceed 100 characters");
+        }
+        this.courseCode = cleanCode;
+        this.courseName = cleanName;
         this.creditHours = creditHours;
         this.prerequisites = new ArrayList<Course>();
+        this.department = department;
         if (prerequisites != null) {
             for (Course c : prerequisites) {
-                this.prerequisites.add(c);
+                addPrerequisite(c);
             }
         }
-        this.department = department;
     }
 
     public String getCourseCode() {
@@ -49,15 +60,23 @@ public class Course {
     }
 
     public ArrayList<Course> getPrerequisites() {
-        return prerequisites;
+        return new ArrayList<Course>(prerequisites);
+    }
+
+    public void addPrerequisite(Course prerequisite) {
+        if (prerequisite == null) {
+            throw new IllegalArgumentException("Prerequisite must not be null");
+        }
+        if (this.courseCode.equals(prerequisite.courseCode)) {
+            throw new IllegalArgumentException("Course cannot be its own prerequisite");
+        }
+        if (!prerequisites.contains(prerequisite)) {
+            prerequisites.add(prerequisite);
+        }
     }
 
     public Department getDepartment() {
         return department;
-    }
-
-    public boolean hasPrerequisites() {
-        return !prerequisites.isEmpty();
     }
 
     @Override
@@ -70,6 +89,19 @@ public class Course {
             return this.courseCode.equals(other.courseCode);
         }
         return false;
+    }
+
+    @Override
+    public int compareTo(Course other) {
+        if (other == null) {
+            return 1;
+        }
+        return this.courseCode.compareToIgnoreCase(other.courseCode);
+    }
+
+    @Override
+    public int hashCode() {
+        return courseCode == null ? 0 : courseCode.hashCode();
     }
 
     @Override
