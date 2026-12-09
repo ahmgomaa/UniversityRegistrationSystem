@@ -6,6 +6,8 @@ import java.util.ArrayList;
 
 public class AcademicStaff extends User {
 
+    private static final long serialVersionUID = 1L;
+
     private final Department department;
     private final ArrayList<StaffRole> roles;
 

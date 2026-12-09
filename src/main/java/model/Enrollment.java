@@ -3,9 +3,12 @@ package model;
 import model.enums.EnrollmentStatus;
 import model.exceptions.InvalidEnrollmentException;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
-public class Enrollment {
+public class Enrollment implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final CourseSection courseSection;
     private final LocalDate enrolledOn;
@@ -113,14 +116,12 @@ public class Enrollment {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj instanceof Enrollment) {
-            Enrollment other = (Enrollment) obj;
-            return this.courseSection.equals(other.courseSection);
-        }
-        return false;
+        return this == obj;
+    }
+
+    @Override
+    public int hashCode() {
+        return System.identityHashCode(this);
     }
 
 

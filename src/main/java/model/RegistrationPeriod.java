@@ -1,8 +1,11 @@
 package model;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
-public class RegistrationPeriod {
+public class RegistrationPeriod implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final LocalDate startDate;
     private final LocalDate endDate;

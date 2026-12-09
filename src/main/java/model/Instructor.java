@@ -2,6 +2,8 @@ package model;
 
 public class Instructor extends User {
 
+    private static final long serialVersionUID = 1L;
+
     private final Department department;
 
     public Instructor(String userId, String name, String phoneNumber, String password,

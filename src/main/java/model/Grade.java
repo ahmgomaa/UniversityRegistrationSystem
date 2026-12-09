@@ -2,7 +2,11 @@ package model;
 
 import model.enums.LetterGrade;
 
-public class Grade {
+import java.io.Serializable;
+
+public class Grade implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     public static final double PASS_MARK = 60.0;
 

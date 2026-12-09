@@ -1,5 +1,10 @@
 package model;
-public abstract class User {
+
+import java.io.Serializable;
+
+public abstract class User implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String userId; //done
     private String name;
@@ -30,7 +35,11 @@ public abstract class User {
         if (userId == null || userId.trim().isEmpty()) {
             throw new IllegalArgumentException("User ID must not be empty");
         }
-        return userId.trim();
+        String clean = userId.trim();
+        if (clean.length() > 20) {
+            throw new IllegalArgumentException("User ID must not exceed 20 characters");
+        }
+        return clean;
     }
 
     public static final class HashedPassword {
@@ -55,13 +64,8 @@ public abstract class User {
 
     //format only
     private static void checkPassword(String password) {
-        if (password == null || password.length() != 4) {
+        if (password == null || !isValidPasswordFormat(password)) {
             throw new IllegalArgumentException("Password must be exactly 4 digits");
-        }
-        for (int i = 0; i < password.length(); i++) {
-            if (!Character.isDigit(password.charAt(i))) {
-                throw new IllegalArgumentException("Password must be exactly 4 digits");
-            }
         }
     }
 
@@ -96,21 +100,54 @@ public abstract class User {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Name must not be empty");
         }
-        this.name = name.trim();
+        String clean = name.trim();
+        if (clean.length() > 100) {
+            throw new IllegalArgumentException("Name must not exceed 100 characters");
+        }
+        this.name = clean;
     }
 
+
+    public static boolean isValidEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return false;
+        }
+        String cleanEmail = email.trim();
+        int atIndex = cleanEmail.indexOf('@');
+        int dotIndex = cleanEmail.lastIndexOf('.');
+        return atIndex > 0
+                && atIndex == cleanEmail.lastIndexOf('@')
+                && dotIndex > atIndex + 1
+                && dotIndex < cleanEmail.length() - 1
+                && !cleanEmail.contains(" ")
+                && !cleanEmail.contains("..");
+    }
+
+    public static boolean isValidPhone(String phone) {
+        if (phone == null) {
+            return false;
+        }
+        String cleanPhone = phone.trim();
+        if (cleanPhone.length() < 7 || cleanPhone.length() > 15) {
+            return false;
+        }
+        for (int i = 0; i < cleanPhone.length(); i++) {
+            if (!Character.isDigit(cleanPhone.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public void setEmail(String email) {
         if (email == null || email.trim().isEmpty()) {
             throw new IllegalArgumentException("Email must not be empty");
         }
         String cleanEmail = email.trim();
-        int atIndex = cleanEmail.indexOf('@');
-        int dotIndex = cleanEmail.lastIndexOf('.');
-
-        if (atIndex <= 0 || atIndex != cleanEmail.lastIndexOf('@')
-                || dotIndex <= atIndex + 1 || dotIndex == cleanEmail.length() - 1
-                || cleanEmail.contains(" ") || cleanEmail.contains("..")) {
+        if (cleanEmail.length() > 120) {
+            throw new IllegalArgumentException("Email must not exceed 120 characters");
+        }
+        if (!isValidEmail(cleanEmail)) {
             throw new IllegalArgumentException("Invalid email format");
         }
         this.email = cleanEmail;
@@ -125,10 +162,8 @@ public abstract class User {
         if (cleanPhone.length() < 7 || cleanPhone.length() > 15) {
             throw new IllegalArgumentException("Phone number must be between 7 and 15 digits");
         }
-        for (int i = 0; i < cleanPhone.length(); i++) {
-            if (!Character.isDigit(cleanPhone.charAt(i))) {
-                throw new IllegalArgumentException("Phone number must contain digits only");
-            }
+        if (!isValidPhone(cleanPhone)) {
+            throw new IllegalArgumentException("Phone number must contain digits only");
         }
         this.phoneNumber = cleanPhone;
     }
@@ -171,6 +206,11 @@ public abstract class User {
             return this.userId.equals(other.userId);
         }
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return userId == null ? 0 : userId.hashCode();
     }
 
     @Override
