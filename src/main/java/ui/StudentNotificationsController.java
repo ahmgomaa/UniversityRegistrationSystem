@@ -1,6 +1,5 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -40,9 +39,6 @@ public class StudentNotificationsController {
             if (inbox.isEmpty()) {
                 notificationsList.showEmpty("No notifications.");
             }
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            notificationsList.showEmpty("Could not load notifications.");
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             notificationsList.showEmpty("Could not load notifications.");
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));

@@ -6,11 +6,12 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import model.CourseSection;
+import model.MeetingTime;
 import model.Semester;
 import model.exceptions.ModelException;
 import model.exceptions.RegistrationException;
@@ -22,27 +23,23 @@ import java.util.Collections;
 
 public final class UiKit {
 
-    public static final String ACCENT = "#007AFF";
+    public static final String GREEN = "#1E7A1E";
 
-    public static final String GREEN = "#34C759";
+    public static final String ORANGE = "#9A4D00";
 
-    public static final String ORANGE = "#FF9500";
+    public static final String RED = "#B30000";
 
-    public static final String RED = "#FF3B30";
-
-    public static final String GRAY = "#8E8E93";
-
-    public static final String SEPARATOR = "#E5E5EA";
+    public static final String GRAY = "#595960";
 
     private UiKit() {
     }
 
     public static Font textFont(FontWeight weight, double size) {
-        return Font.font("SF Pro Text", weight, size);
+        return Font.font("System", weight, size);
     }
 
     public static Font textFont(double size) {
-        return Font.font("SF Pro Text", FontWeight.NORMAL, size);
+        return Font.font("System", FontWeight.NORMAL, size);
     }
 
     public static Region separator() {
@@ -64,27 +61,6 @@ public final class UiKit {
         label.setMinWidth(width);
         label.setMaxWidth(Double.MAX_VALUE);
         return label;
-    }
-
-    public static void prepareList(ListView<String> list) {
-        list.setFixedCellSize(34);
-        sizeListToContent(list);
-        list.itemsProperty().addListener(
-                new javafx.beans.value.ChangeListener<javafx.collections.ObservableList<String>>() {
-                    @Override
-                    public void changed(
-                            javafx.beans.value.ObservableValue<? extends javafx.collections.ObservableList<String>> obs,
-                            javafx.collections.ObservableList<String> oldItems,
-                            javafx.collections.ObservableList<String> newItems) {
-                        sizeListToContent(list);
-                    }
-                });
-    }
-
-    public static void sizeListToContent(ListView<?> list) {
-        int rows = list.getItems() == null ? 0 : list.getItems().size();
-        double wanted = Math.max(rows, 1) * list.getFixedCellSize() + 4;
-        list.setPrefHeight(Math.min(wanted, 460));
     }
 
     public static Label softPill(String text, String color) {
@@ -143,6 +119,21 @@ public final class UiKit {
         return String.format("%.2f", value);
     }
 
+    public static String formatMeetings(CourseSection section, String delimiter, String emptyFallback) {
+        StringBuffer sb = new StringBuffer();
+        for (MeetingTime meeting : section.getMeetings()) {
+            if (sb.length() > 0) {
+                sb.append(delimiter);
+            }
+            sb.append(meeting);
+        }
+        return sb.length() == 0 ? emptyFallback : sb.toString();
+    }
+
+    public static String ruleText(String heading, RegistrationException ex) {
+        return heading + ":\n" + friendlyError(ex);
+    }
+
     public static Semester pickDefaultSemester(ArrayList<Semester> semesters) {
         if (semesters == null || semesters.isEmpty()) {
             return null;
@@ -172,7 +163,7 @@ public final class UiKit {
         if (root instanceof RegistrationException) {
             RegistrationException regEx = (RegistrationException) root;
             if (regEx.getErrors() != null && !regEx.getErrors().isEmpty()) {
-                StringBuilder sb = new StringBuilder();
+                StringBuffer sb = new StringBuffer();
                 for (int i = 0; i < regEx.getErrors().size(); i++) {
                     if (i > 0) {
                         sb.append("\n");

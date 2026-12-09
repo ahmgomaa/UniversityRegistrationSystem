@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="screen-bg" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.SignUpController">
+    <VBox alignment="TOP_CENTER" styleClass="screen">
+        <padding>
+            <Insets bottom="24" left="20" right="20" top="20" />
+        </padding>
+        <VBox maxWidth="480" prefWidth="480" spacing="12">
+            <Label styleClass="large-title" text="Create Account" />
+            <Label styleClass="caption" text="Sign up for a new Student, Instructor, or Academic Staff account." wrapText="true" />
+            <VBox spacing="10" styleClass="card">
+                <Label styleClass="section-label" text="ACCOUNT TYPE" />
+                <ComboBox fx:id="userTypeBox" id="signup-user-type" maxWidth="Infinity" onAction="#onUserTypeChanged" />
+
+                <Label styleClass="section-label" text="USER ID" />
+                <TextField fx:id="userIdField" id="signup-user-id" maxWidth="Infinity" promptText="e.g. CS-1005 / IN-104 / AS-103" />
+
+                <Label styleClass="section-label" text="FULL NAME" />
+                <TextField fx:id="nameField" id="signup-name" maxWidth="Infinity" promptText="Full name" />
+
+                <Label styleClass="section-label" text="PHONE NUMBER (7-15 DIGITS)" />
+                <TextField fx:id="phoneField" id="signup-phone" maxWidth="Infinity" promptText="e.g. 0110000005" />
+
+                <Label styleClass="section-label" text="PASSWORD (4 DIGITS)" />
+                <PasswordField fx:id="passwordField" id="signup-password" maxWidth="Infinity" promptText="4-digit PIN (e.g. 1234)" />
+
+                <Label styleClass="section-label" text="CONFIRM PASSWORD" />
+                <PasswordField fx:id="confirmPasswordField" id="signup-confirm-password" maxWidth="Infinity" promptText="Re-enter 4-digit PIN" />
+
+                <VBox fx:id="studentFields" spacing="10">
+                    <Label styleClass="section-label" text="ADMISSION YEAR" />
+                    <TextField fx:id="admissionYearField" id="signup-admission-year" maxWidth="Infinity" />
+                    <Label styleClass="section-label" text="PROGRAM" />
+                    <ComboBox fx:id="programBox" id="signup-program" maxWidth="Infinity" promptText="Select a program" />
+                    <Label styleClass="section-label" text="ADVISOR (OPTIONAL)" />
+                    <HBox spacing="8">
+                        <ComboBox fx:id="advisorBox" id="signup-advisor" maxWidth="Infinity" promptText="No advisor assigned" HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#onClearAdvisor" styleClass="plain-button" text="Clear" />
+                    </HBox>
+                </VBox>
+
+                <VBox fx:id="departmentFields" managed="false" spacing="10" visible="false">
+                    <Label styleClass="section-label" text="DEPARTMENT" />
+                    <ComboBox fx:id="departmentBox" id="signup-department" maxWidth="Infinity" promptText="Select a department" />
+                </VBox>
+
+                <VBox fx:id="staffRoleFields" managed="false" spacing="8" visible="false">
+                    <Label styleClass="section-label" text="STAFF ROLES" />
+                    <HBox spacing="16">
+                        <CheckBox fx:id="advisorRoleCheck" id="signup-role-advisor" text="ADVISOR" />
+                        <CheckBox fx:id="registrarRoleCheck" id="signup-role-registrar" text="REGISTRAR" />
+                    </HBox>
+                </VBox>
+
+                <Button fx:id="signUpButton" id="signup-submit-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignUp" styleClass="primary-button" text="Create Account &amp; Sign In" />
+                <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+            </VBox>
+            <Button id="signup-back-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onBack" styleClass="plain-button" text="Back to Sign In" />
+        </VBox>
+    </VBox>
+</ScrollPane>

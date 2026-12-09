@@ -18,6 +18,7 @@
             <Button fx:id="signInButton" id="login-signin-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignIn" styleClass="primary-button" text="Sign In" />
             <Label styleClass="caption" text="Students look like CS-1001, instructors IN-101, staff AS-101. The password is 4 digits." wrapText="true" />
         </VBox>
+        <Button id="login-signup-button" maxWidth="420" mnemonicParsing="false" onAction="#onSignUp" styleClass="plain-button" text="Create New Account" />
         <Button id="login-browse-button" maxWidth="420" mnemonicParsing="false" onAction="#onBrowse" styleClass="plain-button" text="Browse Sections as Visitor" />
     </VBox>
 </VBox>

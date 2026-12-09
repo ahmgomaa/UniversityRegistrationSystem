@@ -1,18 +1,26 @@
 package ui;
 
-import data.DataAccessException;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import model.Student;
+import model.StudentNameComparator;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Locale;
 
 public class StaffStudentsController {
 
     @FXML
     private ScrollPane studentsListScroll;
+
+    @FXML
+    private TextField searchField;
 
     private RowTable studentsList;
 
@@ -40,11 +48,25 @@ public class StaffStudentsController {
     private AppContext context;
     private StaffController parent;
     private ArrayList<Student> loadedStudents = new ArrayList<>();
+    private final ArrayList<Student> displayedStudents = new ArrayList<>();
+
+    @FXML
+    private void initialize() {
+        searchField.textProperty().addListener(new ChangeListener<String>() {
+            @Override
+            public void changed(ObservableValue<? extends String> obs, String oldValue, String newValue) {
+                renderStudents();
+            }
+        });
+    }
 
     public void init(AppContext context, StaffController parent) {
         studentsList = new RowTable(studentsListScroll);
         this.context = context;
         this.parent = parent;
+        if (searchField != null) {
+            searchField.clear();
+        }
         UiKit.clearStatus(statusLabel);
 
         studentsList.setColumns(
@@ -52,34 +74,12 @@ public class StaffStudentsController {
                 new double[] {3, 2, 2.5, 1.5, 4, 3});
 
         try {
-            loadedStudents = context.getStudents().findAll();
-            int active = 0;
-            int probation = 0;
-            for (Student student : loadedStudents) {
-                String advisor = student.getAdvisor() == null
-                        ? "None" : student.getAdvisor().getName();
-                studentsList.addRow(new String[] {student.getName(),
-                        String.valueOf(student.getUserId()),
-                        student.getAcademicStatus().name(),
-                        UiKit.formatGpa(student.getAcademicRecord().calculateCGPA()),
-                        student.getProgram().getName(), advisor});
-                if ("ACTIVE".equals(student.getAcademicStatus().name())) {
-                    active++;
-                }
-                if ("PROBATION".equals(student.getAcademicStatus().name())) {
-                    probation++;
-                }
-            }
-            totalValue.setText(String.valueOf(loadedStudents.size()));
-            activeValue.setText(String.valueOf(active));
-            probationValue.setText(String.valueOf(probation));
-            if (loadedStudents.isEmpty()) {
-                studentsList.showEmpty("No students registered yet.");
-            }
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            studentsList.showEmpty("Could not load students.");
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+            loadedStudents = new ArrayList<Student>(context.getStudents().findAll());
+            Collections.sort(loadedStudents, new StudentNameComparator());
+            renderStudents();
         } catch (Exception ex) {
+            loadedStudents = new ArrayList<Student>();
+            displayedStudents.clear();
             studentsList.showEmpty("Could not load students.");
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
@@ -87,10 +87,10 @@ public class StaffStudentsController {
         studentsList.setSelectionListener(new RowTable.SelectionListener() {
             @Override
             public void selected(int index) {
-                if (index < 0 || index >= loadedStudents.size()) {
+                if (index < 0 || index >= displayedStudents.size()) {
                     return;
                 }
-                Student selected = loadedStudents.get(index);
+                Student selected = displayedStudents.get(index);
                 parent.setSelectedStudent(selected);
                 detailLabel.setText(describe(selected));
                 actionsLabel.setText(
@@ -101,6 +101,57 @@ public class StaffStudentsController {
                 actionsBox.setManaged(true);
             }
         });
+    }
+
+    private void renderStudents() {
+        String filter = searchField == null || searchField.getText() == null
+                ? ""
+                : searchField.getText().trim().toLowerCase(Locale.ROOT);
+        studentsList.clear();
+        displayedStudents.clear();
+        detailLabel.setVisible(false);
+        detailLabel.setManaged(false);
+        actionsBox.setVisible(false);
+        actionsBox.setManaged(false);
+
+        int active = 0;
+        int probation = 0;
+        for (Student student : loadedStudents) {
+            if (!matchesFilter(student, filter)) {
+                continue;
+            }
+            displayedStudents.add(student);
+            String advisor = student.getAdvisor() == null
+                    ? "None" : student.getAdvisor().getName();
+            studentsList.addRow(new String[] {student.getName(),
+                    String.valueOf(student.getUserId()),
+                    student.getAcademicStatus().name(),
+                    UiKit.formatGpa(student.getAcademicRecord().calculateCGPA()),
+                    student.getProgram().getName(), advisor});
+            if ("ACTIVE".equals(student.getAcademicStatus().name())) {
+                active++;
+            }
+            if ("PROBATION".equals(student.getAcademicStatus().name())) {
+                probation++;
+            }
+        }
+        totalValue.setText(String.valueOf(displayedStudents.size()));
+        activeValue.setText(String.valueOf(active));
+        probationValue.setText(String.valueOf(probation));
+        if (displayedStudents.isEmpty()) {
+            studentsList.showEmpty(loadedStudents.isEmpty()
+                    ? "No students registered yet."
+                    : "No students match your filter.");
+        }
+    }
+
+    private boolean matchesFilter(Student student, String filter) {
+        if (filter.isEmpty()) {
+            return true;
+        }
+        return student.getName().toLowerCase(Locale.ROOT).contains(filter)
+                || String.valueOf(student.getUserId()).contains(filter)
+                || student.getProgram().getName().toLowerCase(Locale.ROOT).contains(filter);
     }
 
     @FXML

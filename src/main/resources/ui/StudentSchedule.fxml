@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="ui.StudentScheduleController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <Label styleClass="title" text="Weekly schedule" />
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <ComboBox fx:id="semesterBox" id="schedule-semester-box" maxWidth="Infinity" onAction="#onSemesterChosen" HBox.hgrow="ALWAYS" />
+        <Button id="schedule-export-receipt" mnemonicParsing="false" onAction="#onExportReceipt" styleClass="primary-button" text="Export Receipt" />
+    </HBox>
+    <Label fx:id="summaryLabel" styleClass="caption" wrapText="true" />
+    <ScrollPane fx:id="scheduleListScroll" id="schedule-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="140" prefHeight="260" styleClass="row-table" VBox.vgrow="ALWAYS" />
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+</VBox>

@@ -1,12 +1,15 @@
 package ui;
 
-import data.DataAccessException;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import model.CourseSection;
 import model.Enrollment;
@@ -15,10 +18,20 @@ import model.Student;
 import model.enums.EnrollmentStatus;
 import model.exceptions.RegistrationException;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class StudentRegisterController {
+
+    private static final class SectionChoice {
+        final CourseSection section;
+        final int seatsLeft;
+
+        SectionChoice(CourseSection section, int seatsLeft) {
+            this.section = section;
+            this.seatsLeft = seatsLeft;
+        }
+    }
 
     @FXML
     private Label titleLabel;
@@ -43,6 +56,12 @@ public class StudentRegisterController {
 
     @FXML
     private Label sectionsLabel;
+
+    @FXML
+    private TextField searchField;
+
+    @FXML
+    private CheckBox hideFullCheck;
 
     @FXML
     private ScrollPane sectionsListScroll;
@@ -86,7 +105,18 @@ public class StudentRegisterController {
     private int regStep = 1;
     private Semester regSemester;
     private CourseSection regSection;
-    private ArrayList<CourseSection> sections = new ArrayList<>();
+    private final ArrayList<SectionChoice> loadedSections = new ArrayList<>();
+    private final ArrayList<CourseSection> filteredSections = new ArrayList<>();
+
+    @FXML
+    private void initialize() {
+        searchField.textProperty().addListener(new ChangeListener<String>() {
+            @Override
+            public void changed(ObservableValue<? extends String> obs, String oldValue, String newValue) {
+                renderSections();
+            }
+        });
+    }
 
     public void init(AppContext context, Student student, StudentController parent) {
         sectionsList = new RowTable(sectionsListScroll);
@@ -105,8 +135,6 @@ public class StudentRegisterController {
             if (initial != null) {
                 semesterBox.setValue(initial);
             }
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
@@ -142,57 +170,80 @@ public class StudentRegisterController {
     }
 
     private void fillSections() {
-        sections = new ArrayList<>();
+        loadedSections.clear();
+        filteredSections.clear();
         sectionsList.clear();
+        if (searchField != null) {
+            searchField.clear();
+        }
+        if (hideFullCheck != null) {
+            hideFullCheck.setSelected(false);
+        }
+        sectionsLabel.setText("SECTIONS IN " + regSemester.toString().toUpperCase());
         try {
-            sections = context.getSections().findBySemester(regSemester);
-            for (CourseSection section : sections) {
-                StringBuilder schedule = new StringBuilder();
-                for (model.MeetingTime meeting : section.getMeetings()) {
-                    if (schedule.length() > 0) {
-                        schedule.append(", ");
-                    }
-                    schedule.append(meeting);
-                }
-                int left = BrowseController.seatsLeft(context, section);
-                sectionsList.addRow(new String[] {section.getCourse().getCourseCode(),
-                        section.getCourse().getCourseName(),
-                        String.valueOf(section.getSectionNo()),
-                        section.getInstructor().getName(),
-                        schedule.length() == 0 ? "TBA" : schedule.toString(),
-                        left <= 0 ? "FULL" : left + " left"});
+            for (CourseSection section : context.getSections().findBySemester(regSemester)) {
+                int left = context.getRegistration().seatsLeft(section);
+                loadedSections.add(new SectionChoice(section, left));
             }
-            if (sections.isEmpty()) {
-                sectionsList.showEmpty("No sections offered in this semester.");
-            }
-            sectionsLabel.setText("SECTIONS IN " + regSemester.toString().toUpperCase());
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            sectionsList.showEmpty("Could not load sections.");
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+            renderSections();
         } catch (Exception ex) {
             sectionsList.showEmpty("Could not load sections.");
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
     }
 
-    private void fillDetail() {
-        try {
-            StringBuilder meetings = new StringBuilder();
-            for (model.MeetingTime meeting : regSection.getMeetings()) {
-                if (meetings.length() > 0) {
-                    meetings.append("  •  ");
-                }
-                meetings.append(meeting);
+    @FXML
+    private void onFilterChanged() {
+        renderSections();
+    }
+
+    private void renderSections() {
+        String filter = searchField == null || searchField.getText() == null
+                ? ""
+                : searchField.getText().trim().toLowerCase(Locale.ROOT);
+        boolean hideFull = hideFullCheck != null && hideFullCheck.isSelected();
+
+        sectionsList.clear();
+        filteredSections.clear();
+        for (SectionChoice entry : loadedSections) {
+            CourseSection section = entry.section;
+            if (hideFull && entry.seatsLeft <= 0) {
+                continue;
             }
-            int seatsLeft = BrowseController.seatsLeft(context, regSection);
-            detailCourse.setText(regSection.getCourse().getCourseCode() + " — "
-                    + regSection.getCourse().getCourseName());
-            detailSection.setText("Section " + regSection.getSectionNo()
-                    + "  •  " + regSection.getCourse().getCreditHours() + " credits"
-                    + "  •  " + regSemester);
-            detailInstructor.setText("Instructor: " + regSection.getInstructor().getName());
-            detailSchedule.setText("Schedule: " + (meetings.length() == 0
-                    ? "to be announced" : meetings.toString()));
+            if (!filter.isEmpty()) {
+                String code = section.getCourse().getCourseCode().toLowerCase(Locale.ROOT);
+                String name = section.getCourse().getCourseName().toLowerCase(Locale.ROOT);
+                String instructor = section.getInstructor().getName().toLowerCase(Locale.ROOT);
+                if (!code.contains(filter) && !name.contains(filter) && !instructor.contains(filter)) {
+                    continue;
+                }
+            }
+            filteredSections.add(section);
+            sectionsList.addRow(new String[] {section.getCourse().getCourseCode(),
+                    section.getCourse().getCourseName(),
+                    String.valueOf(section.getSectionNo()),
+                    section.getInstructor().getName(),
+                    UiKit.formatMeetings(section, ", ", "TBA"),
+                    entry.seatsLeft <= 0 ? "FULL" : entry.seatsLeft + " left"});
+        }
+        if (filteredSections.isEmpty()) {
+            sectionsList.showEmpty(loadedSections.isEmpty()
+                    ? "No sections offered in this semester."
+                    : "No sections match your filter.");
+        }
+    }
+
+    private void fillDetail() {
+        detailCourse.setText(regSection.getCourse().getCourseCode() + " — "
+                + regSection.getCourse().getCourseName());
+        detailSection.setText("Section " + regSection.getSectionNo()
+                + "  •  " + regSection.getCourse().getCreditHours() + " credits"
+                + "  •  " + regSemester);
+        detailInstructor.setText("Instructor: " + regSection.getInstructor().getName());
+        detailSchedule.setText("Schedule: "
+                + UiKit.formatMeetings(regSection, "  •  ", "to be announced"));
+        try {
+            int seatsLeft = context.getRegistration().seatsLeft(regSection);
             detailSeats.setText(seatsLeft <= 0 ? "This section is full."
                     : seatsLeft + " seats left.");
         } catch (Exception ex) {
@@ -226,11 +277,11 @@ public class StudentRegisterController {
     @FXML
     private void onSectionContinue() {
         int index = sectionsList.getSelectedIndex();
-        if (index < 0 || index >= sections.size()) {
+        if (index < 0 || index >= filteredSections.size()) {
             UiKit.showStatus(statusLabel, false, "Select a section from the table first.");
             return;
         }
-        regSection = sections.get(index);
+        regSection = filteredSections.get(index);
         regStep = 3;
         render();
     }
@@ -249,31 +300,22 @@ public class StudentRegisterController {
         }
         boolean hadEnrollmentBefore = hasPendingInMemory(regSection);
         try {
-            context.getRegistration().register(student, regSection, LocalDate.now());
+            context.getRegistration().register(
+                    student, student, regSection, context.getStudents().currentDatabaseDate());
             String code = regSection.getCourse().getCourseCode();
-            if (SaveCheck.enrollmentSaved(student.getUserId(),
-                    regSection.getSectionId(), "PENDING")) {
-                UiKit.showStatus(statusLabel, true,
-                        "Registration request submitted for " + code + " section "
-                                + regSection.getSectionNo() + ". Pending advisor approval.");
-                titleLabel.setText("Register — Done");
-                confirmButton.setVisible(false);
-                confirmButton.setManaged(false);
-                chooseAnotherButton.setVisible(false);
-                chooseAnotherButton.setManaged(false);
-                againButton.setVisible(true);
-                againButton.setManaged(true);
-            } else {
-                rollbackUnsavedPending(hadEnrollmentBefore);
-                UiKit.showStatus(statusLabel, false,
-                        "The registration could not be verified in the database. Please try again.");
-            }
+            UiKit.showStatus(statusLabel, true,
+                    "Registration request submitted for " + code + " section "
+                            + regSection.getSectionNo() + ". Pending advisor approval.");
+            titleLabel.setText("Register — Done");
+            confirmButton.setVisible(false);
+            confirmButton.setManaged(false);
+            chooseAnotherButton.setVisible(false);
+            chooseAnotherButton.setManaged(false);
+            againButton.setVisible(true);
+            againButton.setManaged(true);
         } catch (RegistrationException ex) {
             UiKit.showStatus(statusLabel, false,
-                    StudentCoursesController.ruleText("Registration failed", ex));
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            rollbackUnsavedPending(hadEnrollmentBefore);
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+                    UiKit.ruleText("Registration failed", ex));
         } catch (Exception ex) {
             rollbackUnsavedPending(hadEnrollmentBefore);
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
@@ -292,9 +334,6 @@ public class StudentRegisterController {
 
     private void rollbackUnsavedPending(boolean hadEnrollmentBefore) {
         if (hadEnrollmentBefore || regSection == null) {
-            return;
-        }
-        if (SaveCheck.enrollmentSaved(student.getUserId(), regSection.getSectionId(), "PENDING")) {
             return;
         }
         for (Enrollment e : student.getAcademicRecord().getEnrollments()) {

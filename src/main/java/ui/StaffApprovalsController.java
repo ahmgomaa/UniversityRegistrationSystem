@@ -1,6 +1,5 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -88,10 +87,6 @@ public class StaffApprovalsController {
             requestsList.showEmpty(ex.getMessage());
             UiKit.showStatus(statusLabel, false, ex.getMessage());
             return;
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            requestsList.showEmpty("Could not load pending requests.");
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
-            return;
         } catch (Exception ex) {
             requestsList.showEmpty("Could not load pending requests.");
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
@@ -114,29 +109,18 @@ public class StaffApprovalsController {
         Enrollment enrollment = selected.getEnrollment();
         CourseSection section = enrollment.getCourseSection();
         try {
-            context.getRegistration().approveRegistration(staff, student, enrollment);
-            if (SaveCheck.enrollmentSaved(student.getUserId(), section.getSectionId(), "ENROLLED")) {
-                refresh("Approved " + student.getName() + " for "
-                        + section.getCourse().getCourseCode()
-                        + " section " + section.getSectionNo() + ".", true);
-            } else {
-                enrollment.restoreState(EnrollmentStatus.PENDING, null, null);
-                refresh("Approval could not be verified in the database. Please try again.", false);
-            }
+            context.getRegistration().approveRegistration(
+                    staff, student, enrollment, context.getStudents().currentDatabaseDate());
+            refresh("Approved " + student.getName() + " for "
+                    + section.getCourse().getCourseCode()
+                    + " section " + section.getSectionNo() + ".", true);
         } catch (UnauthorizedActionException ex) {
             UiKit.showStatus(statusLabel, false, ex.getMessage());
         } catch (RegistrationException ex) {
             UiKit.showStatus(statusLabel, false,
-                    StudentCoursesController.ruleText("Approval failed", ex));
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            if (enrollment.getStatus() == EnrollmentStatus.ENROLLED
-                    && !SaveCheck.enrollmentSaved(student.getUserId(), section.getSectionId(), "ENROLLED")) {
-                enrollment.restoreState(EnrollmentStatus.PENDING, null, null);
-            }
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+                    UiKit.ruleText("Approval failed", ex));
         } catch (Exception ex) {
-            if (enrollment.getStatus() == EnrollmentStatus.ENROLLED
-                    && !SaveCheck.enrollmentSaved(student.getUserId(), section.getSectionId(), "ENROLLED")) {
+            if (enrollment.getStatus() == EnrollmentStatus.ENROLLED) {
                 enrollment.restoreState(EnrollmentStatus.PENDING, null, null);
             }
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
@@ -153,31 +137,25 @@ public class StaffApprovalsController {
         Enrollment enrollment = selected.getEnrollment();
         CourseSection section = enrollment.getCourseSection();
         String reason = reasonField.getText();
+        if (!UiKit.confirm("Confirm rejection",
+                "Reject registration request from " + student.getName()
+                        + " for " + section.getCourse().getCourseCode()
+                        + " section " + section.getSectionNo() + "?")) {
+            return;
+        }
         try {
             context.getRegistration().rejectRegistration(staff, student, enrollment, reason);
-            if (SaveCheck.enrollmentSaved(student.getUserId(), section.getSectionId(), "REJECTED")) {
-                reasonField.clear();
-                refresh("Rejected " + student.getName() + "'s request for "
-                        + section.getCourse().getCourseCode()
-                        + " section " + section.getSectionNo() + ".", true);
-            } else {
-                enrollment.restoreState(EnrollmentStatus.PENDING, null, null);
-                refresh("Rejection could not be verified in the database. Please try again.", false);
-            }
+            reasonField.clear();
+            refresh("Rejected " + student.getName() + "'s request for "
+                    + section.getCourse().getCourseCode()
+                    + " section " + section.getSectionNo() + ".", true);
         } catch (UnauthorizedActionException ex) {
             UiKit.showStatus(statusLabel, false, ex.getMessage());
         } catch (RegistrationException ex) {
             UiKit.showStatus(statusLabel, false,
-                    StudentCoursesController.ruleText("Rejection failed", ex));
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            if (enrollment.getStatus() == EnrollmentStatus.REJECTED
-                    && !SaveCheck.enrollmentSaved(student.getUserId(), section.getSectionId(), "REJECTED")) {
-                enrollment.restoreState(EnrollmentStatus.PENDING, null, null);
-            }
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+                    UiKit.ruleText("Rejection failed", ex));
         } catch (Exception ex) {
-            if (enrollment.getStatus() == EnrollmentStatus.REJECTED
-                    && !SaveCheck.enrollmentSaved(student.getUserId(), section.getSectionId(), "REJECTED")) {
+            if (enrollment.getStatus() == EnrollmentStatus.REJECTED) {
                 enrollment.restoreState(EnrollmentStatus.PENDING, null, null);
             }
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));

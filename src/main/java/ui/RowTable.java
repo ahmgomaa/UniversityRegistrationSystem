@@ -5,6 +5,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -73,10 +74,26 @@ public class RowTable {
         final int index = dataRows.size();
         if (selectable) {
             row.getStyleClass().add("table-row-selectable");
+            row.setFocusTraversable(true);
             row.setOnMouseClicked(new EventHandler<MouseEvent>() {
                 @Override
                 public void handle(MouseEvent event) {
+                    row.requestFocus();
                     select(index);
+                }
+            });
+            row.setOnKeyPressed(event -> {
+                if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {
+                    select(index);
+                    event.consume();
+                } else if (event.getCode() == KeyCode.DOWN && index + 1 < dataRows.size()) {
+                    select(index + 1);
+                    dataRows.get(index + 1).requestFocus();
+                    event.consume();
+                } else if (event.getCode() == KeyCode.UP && index - 1 >= 0) {
+                    select(index - 1);
+                    dataRows.get(index - 1).requestFocus();
+                    event.consume();
                 }
             });
         }
