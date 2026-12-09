@@ -1,6 +1,5 @@
 package data;
 
-import db.DatabaseConnection;
 import model.Department;
 import model.Instructor;
 import model.User;
@@ -49,41 +48,19 @@ public class InstructorRepository extends JdbcRepository<Instructor> {
     }
 
     /** Inserts a new user and staff_members row transactionally for an instructor. */
-    public void add(Instructor instructor) {
-        boolean prevAutoCommit = true;
-        try {
-            prevAutoCommit = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            try (PreparedStatement userPs = connection.prepareStatement(
-                    "INSERT INTO users (user_id, name, email, password_hash, phone, user_type) "
-                            + "VALUES (?, ?, ?, ?, ?, 'INSTRUCTOR')")) {
-                userPs.setString(1, instructor.getUserId());
-                userPs.setString(2, instructor.getName());
-                userPs.setString(3, instructor.getEmail());
-                userPs.setString(4, instructor.getPasswordHash());
-                userPs.setString(5, instructor.getPhoneNumber());
-                userPs.executeUpdate();
+    public void add(final Instructor instructor) {
+        runInTransaction("Could not save new instructor.", new SqlWork() {
+            @Override
+            public void run(Connection conn) throws SQLException {
+                insertUserRow(conn, instructor, "INSTRUCTOR");
+                try (PreparedStatement staffPs = conn.prepareStatement(
+                        "INSERT INTO staff_members (user_id, dept_code, roles) VALUES (?, ?, '')")) {
+                    staffPs.setString(1, instructor.getUserId());
+                    staffPs.setString(2, instructor.getDepartment().getCode());
+                    staffPs.executeUpdate();
+                }
             }
-            try (PreparedStatement staffPs = connection.prepareStatement(
-                    "INSERT INTO staff_members (user_id, dept_code, roles) VALUES (?, ?, '')")) {
-                staffPs.setString(1, instructor.getUserId());
-                staffPs.setString(2, instructor.getDepartment().getCode());
-                staffPs.executeUpdate();
-            }
-            connection.commit();
-        } catch (SQLException e) {
-            try {
-                connection.rollback();
-            } catch (SQLException ignored) {
-            }
-            throw new DataAccessException(
-                    "Could not save new instructor. " + DatabaseConnection.describeError(e), e);
-        } finally {
-            try {
-                connection.setAutoCommit(prevAutoCommit);
-            } catch (SQLException ignored) {
-            }
-        }
+        });
         if (isLoaded()) {
             findAll().add(instructor);
         }

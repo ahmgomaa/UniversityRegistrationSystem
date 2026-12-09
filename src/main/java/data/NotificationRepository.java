@@ -56,17 +56,32 @@ public class NotificationRepository extends JdbcRepository<Notification> {
 
     /** Stores a new notification and keeps the cache in sync when it is loaded. */
     public void add(Notification notification) {
-        try (PreparedStatement ps = connection.prepareStatement(
+        try {
+            insertRow(connection, notification);
+        } catch (SQLException e) {
+            throw new DataAccessException(
+                    "Could not save notification. " + DatabaseConnection.describeError(e), e);
+        }
+        recordInCache(notification);
+    }
+
+    /** Inserts a notification row using a caller-owned transactional connection. */
+    public void insertRow(Connection conn, Notification notification) throws SQLException {
+        if (conn == null || notification == null) {
+            return;
+        }
+        try (PreparedStatement ps = conn.prepareStatement(
                 "INSERT INTO notifications (recipient_id, message, sent_at) VALUES (?, ?, ?)")) {
             ps.setString(1, notification.getRecipient().getUserId());
             ps.setString(2, notification.getMessage());
             ps.setTimestamp(3, Timestamp.valueOf(notification.getSentAt()));
             ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new DataAccessException(
-                    "Could not save notification. " + DatabaseConnection.describeError(e), e);
         }
-        if (isLoaded()) {
+    }
+
+    /** Appends a notification to the in-memory cache if already loaded. */
+    public void recordInCache(Notification notification) {
+        if (notification != null && isLoaded()) {
             findAll().add(notification);
         }
     }
