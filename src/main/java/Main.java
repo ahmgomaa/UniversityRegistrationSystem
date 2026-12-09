@@ -8,8 +8,9 @@ import data.SemesterRepository;
 import data.StaffRepository;
 import data.StudentRepository;
 import db.DatabaseConnection;
-import service.GraduationService;
+import service.CatalogAdminService;
 import service.GradingService;
+import service.GraduationService;
 import service.InAppNotificationService;
 import service.RegistrationService;
 import service.ReportService;
@@ -33,6 +34,11 @@ public class Main {
             start(connection);
         } catch (Exception e) {
             System.out.println("[ERROR] " + e.getMessage());
+        } finally {
+            try {
+                connection.close();
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -61,10 +67,11 @@ public class Main {
         ReportService reports = new ReportService();
         UserService users =
                 new UserService(students, instructors, staff, notifications);
+        CatalogAdminService catalogAdmin =
+                new CatalogAdminService(courses, semesters, sections, students);
 
         ConsoleUI ui = new ConsoleUI(departments, programs, students, instructors, staff,
                 sections, semesters, registration, grading, graduation, reports, notifications, users);
         ui.run();
-        connection.close();
     }
 }

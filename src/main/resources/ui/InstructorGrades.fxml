@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="ui.InstructorGradesController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label styleClass="title" text="Grades &amp; Roster" />
+            <Label fx:id="identityLabel" styleClass="caption" wrapText="true" />
+        </VBox>
+        <Button fx:id="exportButton" id="instructor-export-roster" mnemonicParsing="false" onAction="#onExportRoster" styleClass="plain-button" text="Export Grade Sheet (.txt)" />
+    </HBox>
+    <HBox spacing="12">
+        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <Label fx:id="studentsValue" styleClass="stat-value, accent-text" text="0" />
+            <Label styleClass="stat-caption" text="STUDENTS" />
+        </VBox>
+        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <Label fx:id="gradedValue" styleClass="stat-value, green-text" text="0" />
+            <Label styleClass="stat-caption" text="GRADED" />
+        </VBox>
+        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
+            <Label fx:id="pendingValue" styleClass="stat-value, orange-text" text="0" />
+            <Label styleClass="stat-caption" text="AWAITING GRADE" />
+        </VBox>
+    </HBox>
+    <VBox spacing="10" styleClass="card">
+        <Label styleClass="section-label" text="SECTION" />
+        <ComboBox fx:id="sectionBox" id="instructor-section-box" maxWidth="Infinity" onAction="#onSectionChosen" />
+    </VBox>
+    <VBox fx:id="rosterPane" spacing="10" VBox.vgrow="ALWAYS">
+        <Label styleClass="section-label" text="ROSTER" />
+        <TextField fx:id="searchField" id="instructor-roster-search" promptText="Search student by name or ID..." />
+        <ScrollPane fx:id="rosterListScroll" id="instructor-roster-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="120" prefHeight="220" styleClass="row-table" VBox.vgrow="ALWAYS" />
+    </VBox>
+    <VBox fx:id="gradePane" managed="false" spacing="12" visible="false">
+        <Label styleClass="section-label" text="RECORD GRADE" />
+        <Label fx:id="doneLabel" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="card" visible="false" wrapText="true" />
+        <VBox fx:id="formCard" spacing="10" styleClass="card">
+            <Label fx:id="whoLabel" wrapText="true" />
+            <TextField fx:id="scoreField" id="instructor-score-field" onAction="#onRecord" promptText="Score (0–100)" />
+            <Button id="instructor-record-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRecord" styleClass="primary-button" text="Record Grade" />
+        </VBox>
+    </VBox>
+    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+</VBox>
