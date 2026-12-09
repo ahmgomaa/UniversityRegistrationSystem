@@ -40,13 +40,13 @@ public class ProgramRepository extends JdbcRepository<Program> {
                         rs.getDouble("probation_cgpa"), rs.getInt("number_of_levels")));
             }
         }
-        loadProgramCourses(programs);
+        loadProgramCourses(connection, programs);
         return programs;
     }
 
-    private void loadProgramCourses(ArrayList<Program> programs) throws SQLException {
+    private void loadProgramCourses(Connection conn, ArrayList<Program> programs) throws SQLException {
         String sql = "SELECT program_id, course_code, course_kind FROM program_courses";
-        try (Statement statement = connection.createStatement();
+        try (Statement statement = conn.createStatement();
              ResultSet rs = statement.executeQuery(sql)) {
             while (rs.next()) {
                 Program program = findIn(programs, rs.getInt("program_id"));

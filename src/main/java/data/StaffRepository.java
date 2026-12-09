@@ -1,6 +1,5 @@
 package data;
 
-import db.DatabaseConnection;
 import model.AcademicStaff;
 import model.Department;
 import model.User;
@@ -51,49 +50,27 @@ public class StaffRepository extends JdbcRepository<AcademicStaff> {
     }
 
     /** Inserts a new user and staff_members row transactionally for academic staff. */
-    public void add(AcademicStaff member) {
-        boolean prevAutoCommit = true;
-        try {
-            prevAutoCommit = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            try (PreparedStatement userPs = connection.prepareStatement(
-                    "INSERT INTO users (user_id, name, email, password_hash, phone, user_type) "
-                            + "VALUES (?, ?, ?, ?, ?, 'STAFF')")) {
-                userPs.setString(1, member.getUserId());
-                userPs.setString(2, member.getName());
-                userPs.setString(3, member.getEmail());
-                userPs.setString(4, member.getPasswordHash());
-                userPs.setString(5, member.getPhoneNumber());
-                userPs.executeUpdate();
+    public void add(final AcademicStaff member) {
+        runInTransaction("Could not save new staff member.", new SqlWork() {
+            @Override
+            public void run(Connection conn) throws SQLException {
+                insertUserRow(conn, member, "STAFF");
+                try (PreparedStatement staffPs = conn.prepareStatement(
+                        "INSERT INTO staff_members (user_id, dept_code, roles) VALUES (?, ?, ?)")) {
+                    staffPs.setString(1, member.getUserId());
+                    staffPs.setString(2, member.getDepartment().getCode());
+                    staffPs.setString(3, formatRoles(member.getRoles()));
+                    staffPs.executeUpdate();
+                }
             }
-            try (PreparedStatement staffPs = connection.prepareStatement(
-                    "INSERT INTO staff_members (user_id, dept_code, roles) VALUES (?, ?, ?)")) {
-                staffPs.setString(1, member.getUserId());
-                staffPs.setString(2, member.getDepartment().getCode());
-                staffPs.setString(3, formatRoles(member.getRoles()));
-                staffPs.executeUpdate();
-            }
-            connection.commit();
-        } catch (SQLException e) {
-            try {
-                connection.rollback();
-            } catch (SQLException ignored) {
-            }
-            throw new DataAccessException(
-                    "Could not save new staff member. " + DatabaseConnection.describeError(e), e);
-        } finally {
-            try {
-                connection.setAutoCommit(prevAutoCommit);
-            } catch (SQLException ignored) {
-            }
-        }
+        });
         if (isLoaded()) {
             findAll().add(member);
         }
     }
 
     private static String formatRoles(ArrayList<StaffRole> roles) {
-        StringBuilder text = new StringBuilder();
+        StringBuffer text = new StringBuffer();
         for (StaffRole role : roles) {
             if (text.length() > 0) {
                 text.append(",");

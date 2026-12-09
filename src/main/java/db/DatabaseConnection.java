@@ -33,10 +33,10 @@ public class DatabaseConnection {
             if (in != null) {
                 props.load(in);
             } else {
-                System.out.println("[WARN] /db.properties not found on classpath; using defaults.");
+                System.err.println("/db.properties not found on classpath; using defaults.");
             }
         } catch (Exception e) {
-            System.out.println("[WARN] Could not read db.properties: " + e.getMessage());
+            System.err.println("Could not read db.properties: " + e.getMessage());
         }
         String url = System.getenv("DB_URL");
         if (url == null || url.trim().isEmpty()) {
@@ -51,10 +51,6 @@ public class DatabaseConnection {
             password = props.getProperty("db.password", "");
         }
         return new DatabaseConnection(url, user, password);
-    }
-
-    public String getUrl() {
-        return url;
     }
 
     public String getUser() {
@@ -74,7 +70,11 @@ public class DatabaseConnection {
 
     /** Connects, creating the database and schema first if they are missing. */
     public static Connection open() throws SQLException, IOException {
-        DatabaseConnection db = fromProperties();
+        return open(fromProperties());
+    }
+
+    /** Connects using the given configuration, creating database and schema if missing. */
+    public static Connection open(DatabaseConnection db) throws SQLException, IOException {
         Connection connection = null;
         try {
             try {
@@ -92,7 +92,10 @@ public class DatabaseConnection {
         } catch (SQLException e) {
             closeQuietly(connection);
             throw enrichException(e, db.url, db.user);
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException e) {
+            closeQuietly(connection);
+            throw e;
+        } catch (RuntimeException e) {
             closeQuietly(connection);
             throw e;
         }
