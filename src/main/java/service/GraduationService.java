@@ -46,8 +46,8 @@ public class GraduationService {
         }
 
         if (record.calculateCGPA() < program.getMinimumCGPA()) {
-            reasons.add("CGPA " + round2(record.calculateCGPA())
-                    + " is below the minimum " + round2(program.getMinimumCGPA()));
+            reasons.add("CGPA " + ReportService.round2(record.calculateCGPA())
+                    + " is below the minimum " + ReportService.round2(program.getMinimumCGPA()));
         }
 
         for (Course c : program.getRequiredCourses()) {
@@ -70,9 +70,5 @@ public class GraduationService {
         }
 
         return new GraduationReport(reasons.isEmpty(), reasons);
-    }
-
-    private static String round2(double value) {
-        return "" + (Math.round(value * 100.0) / 100.0);
     }
 }
