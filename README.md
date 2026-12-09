@@ -6,10 +6,10 @@ Built for COMP 301 (Advanced Programming) at Ain Shams University.
 
 ## What it does
 
-- **Browse sections** — anyone can view the offered course sections for each semester, without signing in.
-- **Students** — sign in, register in course sections, withdraw from active enrollments, view the transcript and graduation eligibility, read notifications, and change the password.
-- **Instructors** — view their sections, display a section roster, and record grades.
-- **Academic staff** — view all students, update a student's academic status (registrar), assign an advisor (advisor), and display any section roster (registrar).
+- **Browse sections & Sign Up** — visitors can view offered course sections by semester or create a new Student, Instructor, or Academic Staff account via self-service Sign Up.
+- **Students** — sign in, register in course sections, view weekly schedule & export registration receipt, withdraw from enrollments, view the transcript and graduation eligibility, read notifications, and change password.
+- **Instructors** — view sections & rosters (with search + grade-sheet export), record grades, view teaching schedule (+ export), send section announcements & view inbox, view section statistics & grade distributions, and change password.
+- **Academic staff** — view/search students, review approvals (advisor), update student standing, assign advisors, view rosters, manage courses/sections/capacities/semesters, and change password.
 
 ### Registration rules
 
@@ -37,20 +37,17 @@ Layered architecture — each layer depends only on the layers below it.
 
 | Layer | Package / class | Responsibility |
 | --- | --- | --- |
-| Bootstrap | `Main` | Connects to MySQL, creates the schema when needed, wires the repositories and services, and starts the console. |
-| Presentation | `ConsoleUI` | Menus, input, and output. |
-| Services | `service` | Registration, withdrawal, grading, graduation audit, transcripts, notifications. |
-| Domain model | `model`, `model.enums` | Students, courses, sections, enrollments, grades, and their validation and calculations. |
-| Data access | `data`, `db` | JDBC repositories: each table is read from MySQL the first time it is needed and changes are written back; creates the schema on first run. |
-| Ports | `port` | The `NotificationService` and `StudentRepository` interfaces the services depend on. |
+| Bootstrap | `Main`, `ui.JavaFxApp` | Opens a MySQL JDBC connection, ensures schema/seed exist, wires repositories and services, and launches CLI or JavaFX. |
+| Presentation | `ConsoleUI`, `ui.*` | Console menus and pure JavaFX FXML screens styled with `ui.css`, ChangeListeners, and search/filter controls. |
+| Services | `service` | Registration, advisor approval, withdrawal, grading, graduation audit, transcripts/receipts, catalog admin, notifications. |
+| Domain model | `model`, `model.enums` | Serializable students, courses, sections, enrollments, grades, and `Comparable`/`Comparator` ordering. |
+| Data access | `data`, `db` | JDBC repositories (`Connection`-backed) and schema initializer. |
 
 The full design — class structure, relationships, the 13-table database schema, and the object-oriented concepts applied — is in [`docs/Project_Report.md`](docs/Project_Report.md). The class diagram is in [`UML-diagram.pdf`](UML-diagram.pdf).
 
 ## Run the JavaFX UI
 
-The graphical interface (iOS / Cupertino style, AtlantaFX) is on the
-`javafx-ui-ux` branch (progressive-disclosure redesign of the `javafx-ui`
-version, preserved at tag `javafx-ui-apple-v1`). Run it with:
+The graphical interface uses pure OpenJFX (FXML + CSS) aligned with COMP 301 Lectures 1–9. Run it with:
 
 ```bash
 mvn javafx:run
@@ -94,14 +91,15 @@ Replace `mysql-connector-j.jar` with the path to your Connector/J jar.
 
 ```text
 src/main/java/
-├── Main.java            # Entry point
+├── Main.java            # CLI entry point
 ├── ConsoleUI.java       # Console menus for all four user types
-├── data/                # JDBC repositories (lazy loading) for every table
+├── data/                # JDBC repositories for every table
 ├── db/                  # DatabaseConnection, SchemaInitializer
 ├── model/               # User, Student, Instructor, AcademicStaff, Course, CourseSection, ...
 ├── model/enums/         # AcademicStatus, EnrollmentStatus, Term, StaffRole, LetterGrade
-├── port/                # NotificationService, StudentRepository
-└── service/             # RegistrationService, GradingService, GraduationService, ReportService, ...
+├── model/exceptions/    # Domain and authorization exceptions
+├── service/             # RegistrationService, GradingService, CatalogAdminService, ...
+└── ui/                  # JavaFxApp, controllers, RowTable, UiKit
 src/main/resources/
 ├── db.properties        # Database connection settings
 ├── schema.sql           # Database schema (13 tables)

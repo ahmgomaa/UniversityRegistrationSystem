@@ -4,40 +4,19 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox fx:controller="ui.InstructorController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
-    <Label styleClass="title" text="Record grades" />
-    <Label fx:id="identityLabel" styleClass="caption" wrapText="true" />
-    <HBox spacing="12">
-        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
-            <Label fx:id="studentsValue" styleClass="stat-value, accent-text" text="0" />
-            <Label styleClass="stat-caption" text="STUDENTS" />
+<BorderPane fx:id="instructorRoot" fx:controller="ui.InstructorController" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <left>
+        <VBox prefWidth="185" spacing="6" styleClass="nav-pane">
+            <padding>
+                <Insets bottom="16" left="16" right="10" top="16" />
+            </padding>
+            <Button fx:id="navGrades" id="instructor-nav-grades" maxWidth="Infinity" mnemonicParsing="false" onAction="#onGrades" styleClass="nav-button" text="Grades &amp; Roster" />
+            <Button fx:id="navSchedule" id="instructor-nav-schedule" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSchedule" styleClass="nav-button" text="Teaching Schedule" />
+            <Button fx:id="navAnnouncements" id="instructor-nav-announcements" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAnnouncements" styleClass="nav-button" text="Announcements" />
+            <Button fx:id="navStats" id="instructor-nav-stats" maxWidth="Infinity" mnemonicParsing="false" onAction="#onStats" styleClass="nav-button" text="Section Stats" />
+            <Button fx:id="navSettings" id="instructor-nav-settings" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSettings" styleClass="nav-button" text="Settings" />
+            <Region VBox.vgrow="ALWAYS" />
+            <Button id="instructor-signout" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignOut" styleClass="plain-button" text="Sign Out" />
         </VBox>
-        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
-            <Label fx:id="gradedValue" styleClass="stat-value, green-text" text="0" />
-            <Label styleClass="stat-caption" text="GRADED" />
-        </VBox>
-        <VBox maxWidth="Infinity" spacing="4" styleClass="stat-card" HBox.hgrow="ALWAYS">
-            <Label fx:id="pendingValue" styleClass="stat-value, orange-text" text="0" />
-            <Label styleClass="stat-caption" text="AWAITING GRADE" />
-        </VBox>
-    </HBox>
-    <VBox spacing="10" styleClass="card">
-        <Label styleClass="section-label" text="SECTION" />
-        <ComboBox fx:id="sectionBox" id="instructor-section-box" maxWidth="Infinity" onAction="#onSectionChosen" />
-    </VBox>
-    <VBox fx:id="rosterPane" spacing="12" VBox.vgrow="ALWAYS">
-        <Label styleClass="section-label" text="ROSTER" />
-        <ScrollPane fx:id="rosterListScroll" id="instructor-roster-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="120" prefHeight="220" styleClass="row-table" VBox.vgrow="ALWAYS" />
-    </VBox>
-    <VBox fx:id="gradePane" managed="false" spacing="12" visible="false">
-        <Label styleClass="section-label" text="RECORD GRADE" />
-        <Label fx:id="doneLabel" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="card" visible="false" wrapText="true" />
-        <VBox fx:id="formCard" spacing="10" styleClass="card">
-            <Label fx:id="whoLabel" wrapText="true" />
-            <TextField fx:id="scoreField" id="instructor-score-field" onAction="#onRecord" promptText="Score (0–100)" />
-            <Button id="instructor-record-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRecord" styleClass="primary-button" text="Record Grade" />
-        </VBox>
-    </VBox>
-    <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
-    <Button id="instructor-signout" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignOut" styleClass="plain-button" text="Sign Out" />
-</VBox>
+    </left>
+</BorderPane>
