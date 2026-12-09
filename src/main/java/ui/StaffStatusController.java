@@ -1,8 +1,8 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import model.AcademicStaff;
@@ -18,6 +18,9 @@ public class StaffStatusController {
 
     @FXML
     private ComboBox<AcademicStatus> statusBox;
+
+    @FXML
+    private Button updateButton;
 
     @FXML
     private Label statusLabel;
@@ -38,13 +41,12 @@ public class StaffStatusController {
                 studentBox.setValue(selected);
                 statusBox.setValue(selected.getAcademicStatus());
             }
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
 
         if (staff == null || !staff.hasRole(StaffRole.REGISTRAR)) {
+            updateButton.setDisable(true);
             UiKit.showStatus(statusLabel, false, "Only a REGISTRAR can change academic status.");
         }
     }
@@ -52,7 +54,7 @@ public class StaffStatusController {
     @FXML
     private void onStudentChosen() {
         Student student = studentBox.getValue();
-        if (student != null && statusBox.getValue() == null) {
+        if (student != null) {
             statusBox.setValue(student.getAcademicStatus());
         }
     }
@@ -65,28 +67,21 @@ public class StaffStatusController {
             UiKit.showStatus(statusLabel, false, "Select both a student and a new academic status first.");
             return;
         }
-        AcademicStatus previousStatus = student.getAcademicStatus();
+        if (!UiKit.confirm("Confirm status update",
+                "Change academic status of " + student.getName()
+                        + " (" + student.getUserId() + ") from "
+                        + student.getAcademicStatus() + " to " + newStatus + "?")) {
+            return;
+        }
         try {
-            student.updateAcademicStatus(staff, newStatus);
-            context.getStudents().save(student);
-            String advisorId = student.getAdvisor() == null
-                    ? null : student.getAdvisor().getUserId();
-            if (SaveCheck.studentSaved(student.getUserId(),
-                    newStatus.name(), advisorId)) {
-                UiKit.showStatus(statusLabel, true, "Updated status for "
-                        + student.getName() + " to " + newStatus + ".");
-            } else {
-                student.applyStanding(previousStatus);
-                UiKit.showStatus(statusLabel, false,
-                        "The status update could not be verified in the database. Please try again.");
-            }
-        } catch (IllegalArgumentException | UnauthorizedActionException ex) {
+            context.getUsers().updateAcademicStatus(staff, student, newStatus);
+            UiKit.showStatus(statusLabel, true, "Updated status for "
+                    + student.getName() + " to " + newStatus + ".");
+        } catch (IllegalArgumentException ex) {
             UiKit.showStatus(statusLabel, false, ex.getMessage());
-        } catch (DataAccessException ex) {
-            student.applyStanding(previousStatus);
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
+        } catch (UnauthorizedActionException ex) {
+            UiKit.showStatus(statusLabel, false, ex.getMessage());
         } catch (Exception ex) {
-            student.applyStanding(previousStatus);
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
     }

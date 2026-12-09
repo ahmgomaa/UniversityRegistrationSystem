@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox fx:controller="ui.StudentSettingsController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
-    <Label styleClass="title" text="Change password" />
+<VBox fx:controller="ui.AccountSettingsController" spacing="12" styleClass="screen" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <Label styleClass="title" text="Account Settings" />
+    <Label fx:id="accountInfoLabel" styleClass="caption" wrapText="true" />
     <VBox spacing="10" styleClass="card">
+        <Label styleClass="section-label" text="CHANGE PASSWORD" />
         <PasswordField fx:id="oldField" id="settings-old-password" onAction="#onChange" promptText="Current 4-digit password" />
         <PasswordField fx:id="newField" id="settings-new-password" onAction="#onChange" promptText="New 4-digit password" />
+        <PasswordField fx:id="confirmField" id="settings-confirm-password" onAction="#onChange" promptText="Confirm new 4-digit password" />
         <Button id="settings-change-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onChange" styleClass="primary-button" text="Change Password" />
         <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
     </VBox>

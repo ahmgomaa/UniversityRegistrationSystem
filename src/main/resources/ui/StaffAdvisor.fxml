@@ -10,6 +10,6 @@
     <ComboBox fx:id="studentBox" id="staff-student-box" maxWidth="Infinity" onAction="#onStudentChosen" promptText="Select a student" />
     <Label styleClass="section-label" text="ADVISOR" />
     <ComboBox fx:id="advisorBox" id="staff-advisor-box" maxWidth="Infinity" promptText="Select an advisor" />
-    <Button id="staff-assign-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAssign" styleClass="primary-button" text="Assign Advisor" />
+    <Button fx:id="assignButton" id="staff-assign-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onAssign" styleClass="primary-button" text="Assign Advisor" />
     <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
 </VBox>

@@ -1,5 +1,6 @@
 package ui;
 
+import data.CourseRepository;
 import data.DepartmentRepository;
 import data.InstructorRepository;
 import data.ProgramRepository;
@@ -7,6 +8,7 @@ import data.SectionRepository;
 import data.SemesterRepository;
 import data.StaffRepository;
 import data.StudentRepository;
+import service.CatalogAdminService;
 import service.GradingService;
 import service.GraduationService;
 import service.InAppNotificationService;
@@ -22,6 +24,7 @@ import service.UserService;
 public class AppContext {
 
     private final DepartmentRepository departments;
+    private final CourseRepository courses;
     private final ProgramRepository programs;
     private final StudentRepository students;
     private final InstructorRepository instructors;
@@ -34,15 +37,18 @@ public class AppContext {
     private final GraduationService graduation;
     private final ReportService reports;
     private final UserService users;
+    private final CatalogAdminService catalogAdmin;
 
-    public AppContext(DepartmentRepository departments, ProgramRepository programs,
+    public AppContext(DepartmentRepository departments, CourseRepository courses,
+                      ProgramRepository programs,
                       StudentRepository students, InstructorRepository instructors,
                       StaffRepository staff, SectionRepository sections,
                       SemesterRepository semesters, InAppNotificationService notifications,
                       RegistrationService registration, GradingService grading,
                       GraduationService graduation, ReportService reports,
-                      UserService users) {
+                      UserService users, CatalogAdminService catalogAdmin) {
         this.departments = departments;
+        this.courses = courses;
         this.programs = programs;
         this.students = students;
         this.instructors = instructors;
@@ -55,10 +61,15 @@ public class AppContext {
         this.graduation = graduation;
         this.reports = reports;
         this.users = users;
+        this.catalogAdmin = catalogAdmin;
     }
 
     public DepartmentRepository getDepartments() {
         return departments;
+    }
+
+    public CourseRepository getCourses() {
+        return courses;
     }
 
     public ProgramRepository getPrograms() {
@@ -107,5 +118,9 @@ public class AppContext {
 
     public UserService getUsers() {
         return users;
+    }
+
+    public CatalogAdminService getCatalogAdmin() {
+        return catalogAdmin;
     }
 }

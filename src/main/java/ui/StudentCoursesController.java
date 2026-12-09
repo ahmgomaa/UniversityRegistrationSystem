@@ -1,6 +1,5 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -11,7 +10,6 @@ import model.Student;
 import model.enums.EnrollmentStatus;
 import model.exceptions.RegistrationException;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class StudentCoursesController {
@@ -39,8 +37,8 @@ public class StudentCoursesController {
         this.context = context;
         this.student = student;
         coursesList.setColumns(
-                new String[] {"CODE", "COURSE", "SECTION", "SEMESTER", "STATUS", "GRADE"},
-                new double[] {1.8, 4.2, 1.4, 2.0, 2.0, 1.8});
+                new String[] {"CODE", "COURSE", "SECTION", "SCHEDULE", "SEMESTER", "STATUS", "GRADE"},
+                new double[] {1.5, 3.2, 1.1, 3.4, 1.7, 1.7, 1.5});
         show(null, false);
     }
 
@@ -54,6 +52,7 @@ public class StudentCoursesController {
             coursesList.addRow(new String[] {section.getCourse().getCourseCode(),
                     section.getCourse().getCourseName(),
                     String.valueOf(section.getSectionNo()),
+                    UiKit.formatMeetings(section, ", ", "TBA"),
                     section.getSemester().toString(),
                     enrollment.getStatus().toString(), grade});
         }
@@ -98,45 +97,19 @@ public class StudentCoursesController {
             return;
         }
         try {
-            context.getRegistration().withdraw(student, enrollment, LocalDate.now());
-            if (SaveCheck.enrollmentSaved(student.getUserId(),
-                    enrollment.getCourseSection().getSectionId(), "WITHDRAWN")) {
-                String okMsg = currentStatus == EnrollmentStatus.PENDING
-                        ? "Cancelled pending registration request for " + code + "."
-                        : "Withdrawn from " + code + ". Your seat has been released.";
-                show(okMsg, true);
-            } else {
-                enrollment.restoreState(currentStatus, null, null);
-                show("The change could not be verified in the database. Please try again.", false);
-            }
+            context.getRegistration().withdraw(
+                    student, student, enrollment, context.getStudents().currentDatabaseDate());
+            String okMsg = currentStatus == EnrollmentStatus.PENDING
+                    ? "Cancelled pending registration request for " + code + "."
+                    : "Withdrawn from " + code + ". Your seat has been released.";
+            show(okMsg, true);
         } catch (RegistrationException ex) {
-            UiKit.showStatus(statusLabel, false, ruleText("Withdrawal failed", ex));
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            if (enrollment.getStatus() == EnrollmentStatus.WITHDRAWN
-                    && !SaveCheck.enrollmentSaved(student.getUserId(),
-                            enrollment.getCourseSection().getSectionId(), "WITHDRAWN")) {
-                enrollment.restoreState(currentStatus, null, null);
-            }
-            show(UiKit.friendlyError(ex), false);
+            UiKit.showStatus(statusLabel, false, UiKit.ruleText("Withdrawal failed", ex));
         } catch (Exception ex) {
-            if (enrollment.getStatus() == EnrollmentStatus.WITHDRAWN
-                    && !SaveCheck.enrollmentSaved(student.getUserId(),
-                            enrollment.getCourseSection().getSectionId(), "WITHDRAWN")) {
+            if (enrollment.getStatus() == EnrollmentStatus.WITHDRAWN) {
                 enrollment.restoreState(currentStatus, null, null);
             }
             show(UiKit.friendlyError(ex), false);
         }
-    }
-
-    static String ruleText(String heading, RegistrationException ex) {
-        StringBuilder text = new StringBuilder(heading + ":\n");
-        ArrayList<String> errors = ex.getErrors();
-        for (int i = 0; i < errors.size(); i++) {
-            if (i > 0) {
-                text.append("\n");
-            }
-            text.append("• ").append(errors.get(i));
-        }
-        return text.toString();
     }
 }

@@ -18,6 +18,10 @@
     </VBox>
     <VBox fx:id="sectionPane" managed="false" spacing="12" visible="false" VBox.vgrow="ALWAYS">
         <Label fx:id="sectionsLabel" styleClass="section-label" text="SECTIONS" />
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <TextField fx:id="searchField" id="register-search-field" promptText="Filter by course code, name, or instructor..." HBox.hgrow="ALWAYS" />
+            <CheckBox fx:id="hideFullCheck" id="register-hide-full-check" mnemonicParsing="false" onAction="#onFilterChanged" text="Hide full sections" />
+        </HBox>
         <ScrollPane fx:id="sectionsListScroll" id="register-sections-list" fitToWidth="true" hbarPolicy="NEVER" minHeight="140" prefHeight="240" styleClass="row-table" VBox.vgrow="ALWAYS" />
         <Button id="register-section-continue-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSectionContinue" styleClass="primary-button" text="Continue" />
         <Button id="register-back-button" maxWidth="Infinity" mnemonicParsing="false" onAction="#onBackToSemester" styleClass="plain-button" text="Back" />

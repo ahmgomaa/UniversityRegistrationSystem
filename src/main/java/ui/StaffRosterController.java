@@ -1,6 +1,5 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -55,9 +54,6 @@ public class StaffRosterController {
             } else {
                 rosterList.showEmpty("Select a section above to view its roster.");
             }
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            rosterList.showEmpty("Could not load course sections.");
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             rosterList.showEmpty("Could not load course sections.");
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
@@ -89,9 +85,6 @@ public class StaffRosterController {
         } catch (IllegalArgumentException ex) {
             rosterList.showEmpty(ex.getMessage());
             UiKit.showStatus(statusLabel, false, ex.getMessage());
-        } catch (DataAccessException ex) {
-            rosterList.showEmpty("Could not load section roster.");
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             rosterList.showEmpty("Could not load section roster.");
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));

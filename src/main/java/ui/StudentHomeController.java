@@ -1,6 +1,5 @@
 package ui;
 
-import data.DataAccessException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -51,8 +50,6 @@ public class StudentHomeController {
         int unread = 0;
         try {
             unread = context.getNotifications().getInbox(student).size();
-        } catch (DataAccessException | IllegalArgumentException ex) {
-            UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         } catch (Exception ex) {
             UiKit.showStatus(statusLabel, false, UiKit.friendlyError(ex));
         }
@@ -77,8 +74,8 @@ public class StudentHomeController {
         unreadValue.getStyleClass().add(unread > 0 ? "orange-text" : "gray-text");
 
         coursesList.setSelectable(false);
-        coursesList.setColumns(new String[] {"CODE", "COURSE", "SECTION", "CREDITS", "STATUS"},
-                new double[] {2, 5, 1.5, 1.5, 2});
+        coursesList.setColumns(new String[] {"CODE", "COURSE", "SECTION", "SCHEDULE", "CREDITS", "STATUS"},
+                new double[] {1.6, 3.6, 1.1, 3.6, 1.2, 1.6});
         int shown = 0;
         for (Enrollment enrollment : student.getAcademicRecord().getEnrollments()) {
             if (enrollment.getStatus() == EnrollmentStatus.ENROLLED
@@ -87,6 +84,7 @@ public class StudentHomeController {
                 coursesList.addRow(new String[] {section.getCourse().getCourseCode(),
                         section.getCourse().getCourseName(),
                         String.valueOf(section.getSectionNo()),
+                        UiKit.formatMeetings(section, ", ", "TBA"),
                         String.valueOf(section.getCourse().getCreditHours()),
                         enrollment.getStatus().toString()});
                 shown++;

@@ -27,7 +27,10 @@ public final class Fxml<C> {
             Parent root = loader.load();
             C controller = loader.getController();
             return new Fxml<C>(root, controller);
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Cannot load screen " + name + ".fxml: " + UiKit.friendlyError(e), e);
+        } catch (RuntimeException e) {
             throw new IllegalStateException(
                     "Cannot load screen " + name + ".fxml: " + UiKit.friendlyError(e), e);
         }

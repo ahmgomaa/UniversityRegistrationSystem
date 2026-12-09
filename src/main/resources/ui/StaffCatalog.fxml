@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;" stylesheets="@ui.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.StaffCatalogController">
+    <VBox spacing="14" styleClass="screen">
+        <Label styleClass="title" text="Catalog &amp; schedule management" />
+        <Label styleClass="caption" text="REGISTRAR ONLY — Create courses, semesters, sections, and update capacities." wrapText="true" />
+
+        <VBox spacing="8" styleClass="card">
+            <Label styleClass="section-label" text="CREATE COURSE" />
+            <HBox spacing="8">
+                <TextField fx:id="courseCodeField" promptText="Code (e.g. CS305)" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="courseCreditsField" prefWidth="90" promptText="Credits" />
+                <ComboBox fx:id="courseDeptBox" prefWidth="170" promptText="Department" />
+            </HBox>
+            <TextField fx:id="courseNameField" promptText="Course name" />
+            <ComboBox fx:id="prereqBox" maxWidth="Infinity" promptText="Optional prerequisite course" />
+            <Button fx:id="createCourseBtn" maxWidth="Infinity" mnemonicParsing="false" onAction="#onCreateCourse" styleClass="primary-button" text="Create Course" />
+        </VBox>
+
+        <VBox spacing="8" styleClass="card">
+            <Label styleClass="section-label" text="CREATE SEMESTER" />
+            <HBox spacing="8">
+                <TextField fx:id="semIdField" promptText="ID (e.g. SPRING-2027)" HBox.hgrow="ALWAYS" />
+                <ComboBox fx:id="semTermBox" prefWidth="120" promptText="Term" />
+                <TextField fx:id="semYearField" prefWidth="90" promptText="Year" />
+            </HBox>
+            <HBox spacing="8">
+                <DatePicker fx:id="semStartPicker" promptText="Start date" HBox.hgrow="ALWAYS" />
+                <DatePicker fx:id="semEndPicker" promptText="End date" HBox.hgrow="ALWAYS" />
+                <DatePicker fx:id="semWithdrawPicker" promptText="Withdraw deadline" HBox.hgrow="ALWAYS" />
+            </HBox>
+            <HBox spacing="8">
+                <DatePicker fx:id="regStartPicker" promptText="Registration start" HBox.hgrow="ALWAYS" />
+                <DatePicker fx:id="regEndPicker" promptText="Registration end" HBox.hgrow="ALWAYS" />
+            </HBox>
+            <Button fx:id="createSemesterBtn" maxWidth="Infinity" mnemonicParsing="false" onAction="#onCreateSemester" styleClass="primary-button" text="Create Semester" />
+        </VBox>
+
+        <VBox spacing="8" styleClass="card">
+            <Label styleClass="section-label" text="CREATE COURSE SECTION" />
+            <HBox spacing="8">
+                <TextField fx:id="secIdField" promptText="Section ID (e.g. SEC-CS305-F26-01)" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="secNoField" prefWidth="80" promptText="No." />
+                <TextField fx:id="secCapField" prefWidth="90" promptText="Capacity" />
+            </HBox>
+            <HBox spacing="8">
+                <ComboBox fx:id="secCourseBox" maxWidth="Infinity" promptText="Course" HBox.hgrow="ALWAYS" />
+                <ComboBox fx:id="secSemesterBox" maxWidth="Infinity" promptText="Semester" HBox.hgrow="ALWAYS" />
+                <ComboBox fx:id="secInstructorBox" maxWidth="Infinity" promptText="Instructor" HBox.hgrow="ALWAYS" />
+            </HBox>
+            <HBox spacing="8">
+                <ComboBox fx:id="secDayBox" prefWidth="140" promptText="Day" />
+                <TextField fx:id="secStartField" prefWidth="100" promptText="Start (09:00)" />
+                <TextField fx:id="secEndField" prefWidth="100" promptText="End (10:30)" />
+                <TextField fx:id="secRoomField" promptText="Room (e.g. B12)" HBox.hgrow="ALWAYS" />
+            </HBox>
+            <Button fx:id="createSectionBtn" maxWidth="Infinity" mnemonicParsing="false" onAction="#onCreateSection" styleClass="primary-button" text="Create Section" />
+        </VBox>
+
+        <VBox spacing="8" styleClass="card">
+            <Label styleClass="section-label" text="UPDATE SECTION CAPACITY" />
+            <HBox spacing="8">
+                <ComboBox fx:id="capSectionBox" maxWidth="Infinity" onAction="#onCapSectionChosen" promptText="Select section" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="newCapField" prefWidth="110" promptText="New capacity" />
+                <Button fx:id="updateCapBtn" mnemonicParsing="false" onAction="#onUpdateCapacity" styleClass="plain-button" text="Update" />
+            </HBox>
+        </VBox>
+
+        <Label fx:id="statusLabel" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" />
+    </VBox>
+</ScrollPane>

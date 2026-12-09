@@ -19,6 +19,9 @@ public class StudentController {
     private Button navCourses;
 
     @FXML
+    private Button navSchedule;
+
+    @FXML
     private Button navRegister;
 
     @FXML
@@ -45,6 +48,7 @@ public class StudentController {
         this.student = student;
         navButtons.add(navHome);
         navButtons.add(navCourses);
+        navButtons.add(navSchedule);
         navButtons.add(navRegister);
         navButtons.add(navTranscript);
         navButtons.add(navGraduation);
@@ -71,6 +75,11 @@ public class StudentController {
     @FXML
     private void onCourses() {
         showCourses();
+    }
+
+    @FXML
+    private void onSchedule() {
+        showSchedule();
     }
 
     @FXML
@@ -103,67 +112,103 @@ public class StudentController {
         app.signOut();
     }
 
+    private interface ScreenLoader {
+        void load();
+    }
+
     public void showHome() {
-        navigate(navHome, () -> {
-            Fxml<StudentHomeController> screen = Fxml.load("StudentHome");
-            screen.getController().init(context, student, this);
-            studentRoot.setCenter(screen.getRoot());
+        navigate(navHome, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StudentHomeController> screen = Fxml.load("StudentHome");
+                screen.getController().init(context, student, StudentController.this);
+                studentRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showCourses() {
-        navigate(navCourses, () -> {
-            Fxml<StudentCoursesController> screen = Fxml.load("StudentCourses");
-            screen.getController().init(context, student);
-            studentRoot.setCenter(screen.getRoot());
+        navigate(navCourses, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StudentCoursesController> screen = Fxml.load("StudentCourses");
+                screen.getController().init(context, student);
+                studentRoot.setCenter(screen.getRoot());
+            }
+        });
+    }
+
+    public void showSchedule() {
+        navigate(navSchedule, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StudentScheduleController> screen = Fxml.load("StudentSchedule");
+                screen.getController().init(context, student);
+                studentRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showRegister() {
-        navigate(navRegister, () -> {
-            Fxml<StudentRegisterController> screen = Fxml.load("StudentRegister");
-            screen.getController().init(context, student, this);
-            studentRoot.setCenter(screen.getRoot());
+        navigate(navRegister, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StudentRegisterController> screen = Fxml.load("StudentRegister");
+                screen.getController().init(context, student, StudentController.this);
+                studentRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showTranscript() {
-        navigate(navTranscript, () -> {
-            Fxml<StudentTranscriptController> screen = Fxml.load("StudentTranscript");
-            screen.getController().init(context, student);
-            studentRoot.setCenter(screen.getRoot());
+        navigate(navTranscript, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StudentTranscriptController> screen = Fxml.load("StudentTranscript");
+                screen.getController().init(context, student);
+                studentRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showGraduation() {
-        navigate(navGraduation, () -> {
-            Fxml<StudentGraduationController> screen = Fxml.load("StudentGraduation");
-            screen.getController().init(student, context);
-            studentRoot.setCenter(screen.getRoot());
+        navigate(navGraduation, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StudentGraduationController> screen = Fxml.load("StudentGraduation");
+                screen.getController().init(student, context);
+                studentRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showNotifications() {
-        navigate(navNotifications, () -> {
-            Fxml<StudentNotificationsController> screen = Fxml.load("StudentNotifications");
-            screen.getController().init(context, student);
-            studentRoot.setCenter(screen.getRoot());
+        navigate(navNotifications, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StudentNotificationsController> screen = Fxml.load("StudentNotifications");
+                screen.getController().init(context, student);
+                studentRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showSettings() {
-        navigate(navSettings, () -> {
-            Fxml<StudentSettingsController> screen = Fxml.load("StudentSettings");
-            screen.getController().init(context, app, student);
-            studentRoot.setCenter(screen.getRoot());
+        navigate(navSettings, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<AccountSettingsController> screen = Fxml.load("AccountSettings");
+                screen.getController().init(context, app, student);
+                studentRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
-    private void navigate(Button targetNav, Runnable loader) {
+    private void navigate(Button targetNav, ScreenLoader loader) {
         Button previous = activeNav;
         try {
             select(targetNav);
-            loader.run();
+            loader.load();
         } catch (Exception ex) {
             select(previous);
             if (studentRoot.getCenter() == null) {

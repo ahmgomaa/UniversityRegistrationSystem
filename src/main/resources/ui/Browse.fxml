@@ -22,6 +22,7 @@
     </HBox>
     <Label styleClass="section-label" text="SEMESTER" />
     <ComboBox fx:id="semesterBox" id="browse-semester-box" maxWidth="Infinity" onAction="#onSemesterChosen" />
+    <TextField fx:id="searchField" id="browse-search-field" promptText="Search by course code, name, or instructor..." />
     <Label styleClass="section-label" text="SECTIONS" />
     <ScrollPane fitToWidth="true" hbarPolicy="AS_NEEDED" minHeight="160" prefHeight="260" styleClass="row-table" VBox.vgrow="ALWAYS">
         <VBox fx:id="table" styleClass="inset-card">

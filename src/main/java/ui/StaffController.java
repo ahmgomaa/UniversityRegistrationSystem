@@ -5,6 +5,7 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import model.AcademicStaff;
 import model.Student;
+import model.enums.StaffRole;
 
 import java.util.ArrayList;
 
@@ -20,9 +21,6 @@ public class StaffController {
     private Button navApprovals;
 
     @FXML
-    private Button navRegisterUser;
-
-    @FXML
     private Button navStatus;
 
     @FXML
@@ -30,6 +28,12 @@ public class StaffController {
 
     @FXML
     private Button navRoster;
+
+    @FXML
+    private Button navCatalog;
+
+    @FXML
+    private Button navSettings;
 
     private AppContext context;
     private JavaFxApp app;
@@ -44,10 +48,18 @@ public class StaffController {
         this.staff = staff;
         navButtons.add(navStudents);
         navButtons.add(navApprovals);
-        navButtons.add(navRegisterUser);
         navButtons.add(navStatus);
         navButtons.add(navAdvisor);
         navButtons.add(navRoster);
+        navButtons.add(navCatalog);
+        navButtons.add(navSettings);
+        boolean isAdvisor = staff != null && staff.hasRole(StaffRole.ADVISOR);
+        boolean isRegistrar = staff != null && staff.hasRole(StaffRole.REGISTRAR);
+        navApprovals.setDisable(!isAdvisor);
+        navStatus.setDisable(!isRegistrar);
+        navAdvisor.setDisable(!isRegistrar);
+        navRoster.setDisable(!isRegistrar);
+        navCatalog.setDisable(!isRegistrar);
         showStudents();
     }
 
@@ -59,10 +71,6 @@ public class StaffController {
             selected.getStyleClass().add("nav-button-selected");
             activeNav = selected;
         }
-    }
-
-    public Student getSelectedStudent() {
-        return selectedStudent;
     }
 
     public void setSelectedStudent(Student student) {
@@ -77,11 +85,6 @@ public class StaffController {
     @FXML
     private void onApprovals() {
         showApprovalsPane();
-    }
-
-    @FXML
-    private void onRegisterUser() {
-        showRegisterUserPane();
     }
 
     @FXML
@@ -100,64 +103,107 @@ public class StaffController {
     }
 
     @FXML
+    private void onCatalog() {
+        showCatalogPane();
+    }
+
+    @FXML
+    private void onSettings() {
+        showSettingsPane();
+    }
+
+    @FXML
     private void onSignOut() {
         app.signOut();
     }
 
+    private interface ScreenLoader {
+        void load();
+    }
+
     public void showStudents() {
-        navigate(navStudents, () -> {
-            selectedStudent = null;
-            Fxml<StaffStudentsController> screen = Fxml.load("StaffStudents");
-            screen.getController().init(context, this);
-            staffRoot.setCenter(screen.getRoot());
+        navigate(navStudents, new ScreenLoader() {
+            @Override
+            public void load() {
+                selectedStudent = null;
+                Fxml<StaffStudentsController> screen = Fxml.load("StaffStudents");
+                screen.getController().init(context, StaffController.this);
+                staffRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showStatusPane() {
-        navigate(navStatus, () -> {
-            Fxml<StaffStatusController> screen = Fxml.load("StaffStatus");
-            screen.getController().init(context, staff, selectedStudent);
-            staffRoot.setCenter(screen.getRoot());
+        navigate(navStatus, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StaffStatusController> screen = Fxml.load("StaffStatus");
+                screen.getController().init(context, staff, selectedStudent);
+                staffRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showAdvisorPane() {
-        navigate(navAdvisor, () -> {
-            Fxml<StaffAdvisorController> screen = Fxml.load("StaffAdvisor");
-            screen.getController().init(context, selectedStudent);
-            staffRoot.setCenter(screen.getRoot());
+        navigate(navAdvisor, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StaffAdvisorController> screen = Fxml.load("StaffAdvisor");
+                screen.getController().init(context, staff, selectedStudent);
+                staffRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showRosterPane() {
-        navigate(navRoster, () -> {
-            Fxml<StaffRosterController> screen = Fxml.load("StaffRoster");
-            screen.getController().init(context, staff);
-            staffRoot.setCenter(screen.getRoot());
+        navigate(navRoster, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StaffRosterController> screen = Fxml.load("StaffRoster");
+                screen.getController().init(context, staff);
+                staffRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
     public void showApprovalsPane() {
-        navigate(navApprovals, () -> {
-            Fxml<StaffApprovalsController> screen = Fxml.load("StaffApprovals");
-            screen.getController().init(context, staff);
-            staffRoot.setCenter(screen.getRoot());
+        navigate(navApprovals, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StaffApprovalsController> screen = Fxml.load("StaffApprovals");
+                screen.getController().init(context, staff);
+                staffRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
-    public void showRegisterUserPane() {
-        navigate(navRegisterUser, () -> {
-            Fxml<StaffRegisterUserController> screen = Fxml.load("StaffRegisterUser");
-            screen.getController().init(context, staff);
-            staffRoot.setCenter(screen.getRoot());
+    public void showCatalogPane() {
+        navigate(navCatalog, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<StaffCatalogController> screen = Fxml.load("StaffCatalog");
+                screen.getController().init(context, staff);
+                staffRoot.setCenter(screen.getRoot());
+            }
         });
     }
 
-    private void navigate(Button targetNav, Runnable loader) {
+    public void showSettingsPane() {
+        navigate(navSettings, new ScreenLoader() {
+            @Override
+            public void load() {
+                Fxml<AccountSettingsController> screen = Fxml.load("AccountSettings");
+                screen.getController().init(context, app, staff);
+                staffRoot.setCenter(screen.getRoot());
+            }
+        });
+    }
+
+    private void navigate(Button targetNav, ScreenLoader loader) {
         Button previous = activeNav;
         try {
             select(targetNav);
-            loader.run();
+            loader.load();
         } catch (Exception ex) {
             select(previous);
             if (staffRoot.getCenter() == null) {
