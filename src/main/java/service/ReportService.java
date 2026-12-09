@@ -7,7 +7,6 @@ import model.Instructor;
 import model.MeetingTime;
 import model.Semester;
 import model.Student;
-import model.enums.AcademicStatus;
 import model.enums.EnrollmentStatus;
 
 import java.time.LocalDateTime;
@@ -135,6 +134,8 @@ public class ReportService {
         sb.append("Generated : ").append(ts.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))).append("\n");
         sb.append("Student   : ").append(student.getName()).append(" (").append(student.getUserId()).append(")\n");
         sb.append("Program   : ").append(student.getProgram().getName()).append("\n");
+        sb.append("Level     : ").append(student.getLevel())
+                .append(" / ").append(student.getProgram().getNumberOfLevels()).append("\n");
         sb.append("Standing  : ").append(student.getAcademicStatus()).append("\n");
         sb.append("Semester  : ").append(semester).append(" (").append(semester.getSemesterId()).append(")\n");
         sb.append("-----------------------------------------------------------------\n");
@@ -174,9 +175,7 @@ public class ReportService {
         if (count == 0) {
             sb.append("No active or pending enrollments in this semester.\n");
         }
-        int maxAllowed = student.getAcademicStatus() == AcademicStatus.PROBATION
-                ? student.getProgram().getProbationMaxCredits()
-                : student.getProgram().getMaxCreditsPerSemester();
+        int maxAllowed = student.getMaxCreditsForCurrentStanding();
         sb.append("-----------------------------------------------------------------\n");
         sb.append("Enrolled Credits : ").append(enrolledCredits).append("\n");
         sb.append("Pending Credits  : ").append(pendingCredits).append("\n");

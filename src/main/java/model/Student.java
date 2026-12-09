@@ -119,6 +119,20 @@ public class Student extends User {
         return program.levelFor(academicRecord.getEarnedCredits());
     }
 
+    public int getMaxCreditsForCurrentStanding() {
+        return program.maxCreditsFor(academicStatus, getLevel());
+    }
+
+    public int getCreditsToNextLevel() {
+        int earned = academicRecord.getEarnedCredits();
+        int target = program.creditsForNextLevel(earned);
+        return target > earned ? target - earned : 0;
+    }
+
+    public boolean meetsLevelFor(Course course) {
+        return getLevel() >= program.requiredLevelFor(course);
+    }
+
     @Override
     public String toString() {
         return getName() + " [" + studentNumber + ", " + academicStatus + "]";

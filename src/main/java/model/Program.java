@@ -1,5 +1,7 @@
 package model;
 
+import model.enums.AcademicStatus;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -141,6 +143,14 @@ public class Program implements Serializable {
         return electiveCourses.contains(course);
     }
 
+    public int getCreditsPerLevel() {
+        if (numberOfLevels <= 1) {
+            return totalCreditsRequired;
+        }
+        int creditsPerLevel = totalCreditsRequired / numberOfLevels;
+        return creditsPerLevel < 1 ? 1 : creditsPerLevel;
+    }
+
     public int levelFor(int earnedCredits) {
         if (earnedCredits < 0) {
             throw new IllegalArgumentException("Earned credits cannot be negative");
@@ -148,15 +158,43 @@ public class Program implements Serializable {
         if (numberOfLevels <= 1) {
             return 1;
         }
-        int creditsPerLevel = totalCreditsRequired / numberOfLevels;
-        if (creditsPerLevel < 1) {
-            creditsPerLevel = 1;
-        }
-        int level = 1 + earnedCredits / creditsPerLevel;
+        int level = 1 + earnedCredits / getCreditsPerLevel();
         if (level > numberOfLevels) {
             level = numberOfLevels;
         }
         return level;
+    }
+
+    public int creditsForNextLevel(int earnedCredits) {
+        int current = levelFor(earnedCredits);
+        if (current >= numberOfLevels) {
+            return totalCreditsRequired;
+        }
+        return current * getCreditsPerLevel();
+    }
+
+    public int requiredLevelFor(Course course) {
+        if (course == null) {
+            return 1;
+        }
+        int lvl = course.getCourseLevel();
+        if (lvl < 1) {
+            return 1;
+        }
+        return lvl > numberOfLevels ? numberOfLevels : lvl;
+    }
+
+    public int maxCreditsFor(AcademicStatus status, int level) {
+        if (status == AcademicStatus.PROBATION) {
+            return probationMaxCredits;
+        }
+        if (level >= 4 && numberOfLevels >= 4) {
+            return maxCreditsPerSemester + 6;
+        }
+        if (level >= 3 && numberOfLevels >= 3) {
+            return maxCreditsPerSemester + 3;
+        }
+        return maxCreditsPerSemester;
     }
 
     @Override

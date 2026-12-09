@@ -102,15 +102,20 @@ public class RegistrationService {
             }
         }
 
-        int maxCredits = program.getMaxCreditsPerSemester();
-        if (status == AcademicStatus.PROBATION) {
-            maxCredits = program.getProbationMaxCredits();
+        int requiredLevel = program.requiredLevelFor(section.getCourse());
+        if (student.getLevel() < requiredLevel) {
+            errors.add("Course " + section.getCourse().getCourseCode()
+                    + " requires Level " + requiredLevel
+                    + " (your current level is " + student.getLevel() + ")");
         }
+
+        int maxCredits = student.getMaxCreditsForCurrentStanding();
         int projectedCredits = record.getRegisteredCredits(semester)
                 + section.getCourse().getCreditHours();
         if (projectedCredits > maxCredits) {
             errors.add("Credit limit exceeded: " + projectedCredits
-                    + " credits would exceed the " + status + " limit of " + maxCredits);
+                    + " credits would exceed the " + status
+                    + " (Level " + student.getLevel() + ") limit of " + maxCredits);
         }
 
         if (!errors.isEmpty()) {
@@ -187,6 +192,12 @@ public class RegistrationService {
                     errors.add("Missing prerequisite " + prerequisite.getCourseCode());
                 }
             }
+            int requiredLevel = student.getProgram().requiredLevelFor(section.getCourse());
+            if (student.getLevel() < requiredLevel) {
+                errors.add("Course " + section.getCourse().getCourseCode()
+                        + " requires Level " + requiredLevel
+                        + " (student is at Level " + student.getLevel() + ")");
+            }
             int enrolledCredits = 0;
             for (Enrollment e : record.getEnrollments()) {
                 if (e != enrollment && e.getStatus() == EnrollmentStatus.ENROLLED) {
@@ -198,14 +209,12 @@ public class RegistrationService {
                     }
                 }
             }
-            int maxCredits = student.getAcademicStatus() == AcademicStatus.PROBATION
-                    ? student.getProgram().getProbationMaxCredits()
-                    : student.getProgram().getMaxCreditsPerSemester();
+            int maxCredits = student.getMaxCreditsForCurrentStanding();
             int projected = enrolledCredits + section.getCourse().getCreditHours();
             if (projected > maxCredits) {
                 errors.add("Credit limit exceeded: " + projected
                         + " credits would exceed the " + student.getAcademicStatus()
-                        + " limit of " + maxCredits);
+                        + " (Level " + student.getLevel() + ") limit of " + maxCredits);
             }
         }
         if (!errors.isEmpty()) {

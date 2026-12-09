@@ -59,12 +59,22 @@ public class StudentHomeController {
         int required = student.getProgram().getTotalCreditsRequired();
         String advisorText = student.getAdvisor() == null
                 ? "Unassigned" : student.getAdvisor().getName();
+        int currentLevel = student.getLevel();
+        int totalLevels = student.getProgram().getNumberOfLevels();
+        int creditsToNext = student.getCreditsToNextLevel();
+        String levelText = "Level " + currentLevel + " of " + totalLevels;
+        if (currentLevel < totalLevels && creditsToNext > 0) {
+            levelText += " (" + creditsToNext + " cr to Level " + (currentLevel + 1) + ")";
+        } else if (currentLevel >= totalLevels) {
+            levelText += " (Max level)";
+        }
 
         titleLabel.setText("Welcome, " + student.getName());
         identityLabel.setText(student.getName() + "  |  " + student.getUserId()
                 + "  |  " + student.getProgram().getName());
         standingLabel.setText("Academic status: " + student.getAcademicStatus()
-                + "  |  Level " + student.getLevel()
+                + "  |  " + levelText
+                + "  |  Max " + student.getMaxCreditsForCurrentStanding() + " cr/sem"
                 + "  |  Advisor: " + advisorText);
         cgpaValue.setText(UiKit.formatGpa(cgpa));
         creditsValue.setText(earned + " / " + required);

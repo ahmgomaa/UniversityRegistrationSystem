@@ -124,8 +124,8 @@ public class StudentRegisterController {
         this.student = student;
         this.parent = parent;
         sectionsList.setColumns(
-                new String[] {"CODE", "COURSE", "NO.", "INSTRUCTOR", "SCHEDULE", "SEATS"},
-                new double[] {1.3, 3.2, 0.7, 1.8, 3.6, 1.0});
+                new String[] {"CODE", "COURSE", "LVL", "NO.", "INSTRUCTOR", "SCHEDULE", "SEATS"},
+                new double[] {1.2, 3.0, 1.1, 0.6, 1.7, 3.2, 1.0});
         regStep = 1;
         render();
         try {
@@ -179,7 +179,9 @@ public class StudentRegisterController {
         if (hideFullCheck != null) {
             hideFullCheck.setSelected(false);
         }
-        sectionsLabel.setText("SECTIONS IN " + regSemester.toString().toUpperCase());
+        sectionsLabel.setText("SECTIONS IN " + regSemester.toString().toUpperCase()
+                + "  |  YOUR LEVEL: " + student.getLevel()
+                + " (MAX " + student.getMaxCreditsForCurrentStanding() + " CR)");
         try {
             for (CourseSection section : context.getSections().findBySemester(regSemester)) {
                 int left = context.getRegistration().seatsLeft(section);
@@ -219,8 +221,12 @@ public class StudentRegisterController {
                 }
             }
             filteredSections.add(section);
+            int reqLevel = student.getProgram().requiredLevelFor(section.getCourse());
+            String lvlText = student.getLevel() < reqLevel
+                    ? "L" + reqLevel + " (Locked)" : "L" + reqLevel;
             sectionsList.addRow(new String[] {section.getCourse().getCourseCode(),
                     section.getCourse().getCourseName(),
+                    lvlText,
                     String.valueOf(section.getSectionNo()),
                     section.getInstructor().getName(),
                     UiKit.formatMeetings(section, ", ", "TBA"),
@@ -237,6 +243,7 @@ public class StudentRegisterController {
         detailCourse.setText(regSection.getCourse().getCourseCode() + " - "
                 + regSection.getCourse().getCourseName());
         detailSection.setText("Section " + regSection.getSectionNo()
+                + "  |  Level " + student.getProgram().requiredLevelFor(regSection.getCourse())
                 + "  |  " + regSection.getCourse().getCreditHours() + " credits"
                 + "  |  " + regSemester);
         detailInstructor.setText("Instructor: " + regSection.getInstructor().getName());

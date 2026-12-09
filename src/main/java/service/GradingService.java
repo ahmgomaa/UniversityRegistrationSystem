@@ -105,16 +105,33 @@ public class GradingService {
                     + enrollment.getStatus());
         }
         Grade grade = new Grade(score);
+        int previousLevel = student.getLevel();
         AcademicStatus nextStanding = computeStandingAfterGrade(student, enrollment, grade);
+        int nextLevel = computeLevelAfterGrade(student, enrollment, grade);
         Notification gradeNotif = notificationService.build(student,
                 "Grade recorded for " + enrollment.getCourseSection().getCourse().getCourseCode());
         Notification standingNotif = nextStanding != student.getAcademicStatus()
                 ? notificationService.build(student, "Academic standing updated to " + nextStanding)
                 : null;
+        Notification levelNotif = nextLevel > previousLevel
+                ? notificationService.build(student,
+                        "Advanced from Level " + previousLevel + " to Level " + nextLevel
+                                + " (max " + student.getProgram().maxCreditsFor(nextStanding, nextLevel)
+                                + " credits/semester)")
+                : null;
 
         studentRepository.recordGradeTransactionally(
-                student, enrollment, grade, nextStanding, gradeNotif, standingNotif,
+                student, enrollment, grade, nextStanding, gradeNotif, standingNotif, levelNotif,
                 notificationService.getRepository());
+    }
+
+    private int computeLevelAfterGrade(Student student, Enrollment target, Grade grade) {
+        int earned = student.getAcademicRecord().getEarnedCredits();
+        if (grade.isPassed()
+                && !student.getAcademicRecord().hasPassed(target.getCourseSection().getCourse())) {
+            earned += target.getCourseSection().getCourse().getCreditHours();
+        }
+        return student.getProgram().levelFor(earned);
     }
 
     private AcademicStatus computeStandingAfterGrade(Student student, Enrollment target, Grade grade) {

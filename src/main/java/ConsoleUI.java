@@ -255,8 +255,15 @@ public class ConsoleUI {
             System.out.println();
             System.out.println("--- STUDENT PORTAL: " + student.getName()
                     + " [" + student.getStudentNumber() + "] ---");
+            int lvl = student.getLevel();
+            int totalLvls = student.getProgram().getNumberOfLevels();
+            int toNext = student.getCreditsToNextLevel();
+            String lvlDetail = lvl < totalLvls && toNext > 0
+                    ? lvl + "/" + totalLvls + " (" + toNext + " cr to next)"
+                    : lvl + "/" + totalLvls;
             System.out.println("Status: " + student.getAcademicStatus()
-                    + " | Level: " + student.getLevel()
+                    + " | Level: " + lvlDetail
+                    + " | Max Cr/Sem: " + student.getMaxCreditsForCurrentStanding()
                     + " | Program: " + student.getProgram().getName()
                     + " | Advisor: " + advisorName(student));
             System.out.println("1. Register in a Course Section");
@@ -584,6 +591,7 @@ public class ConsoleUI {
         for (Student s : students.findAll()) {
             System.out.println(" - " + s.getUserId() + " | " + s.getName()
                     + " | " + s.getStudentNumber()
+                    + " | Level: " + s.getLevel() + "/" + s.getProgram().getNumberOfLevels()
                     + " | Status: " + s.getAcademicStatus()
                     + " | CGPA: " + ReportService.round2(s.getAcademicRecord().calculateCGPA())
                     + " | Credits: " + s.getAcademicRecord().getEarnedCredits());
@@ -742,7 +750,9 @@ public class ConsoleUI {
                     + " (" + semester.getRegistrationPeriod() + ") ===");
             for (CourseSection section : sections.findBySemester(semester)) {
                 int enrolled = registration.countEnrolled(section);
-                System.out.println("  " + section.getSectionId() + " | " + section
+                System.out.println("  " + section.getSectionId()
+                        + " | L" + section.getCourse().getCourseLevel()
+                        + " | " + section
                         + " | Instructor: " + section.getInstructor().getName()
                         + " | Seats: " + enrolled + "/" + section.getCapacity());
             }

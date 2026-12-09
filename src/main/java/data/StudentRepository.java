@@ -410,6 +410,7 @@ public class StudentRepository extends JdbcRepository<Student> {
                                            final AcademicStatus nextStanding,
                                            final Notification gradeNotif,
                                            final Notification standingNotif,
+                                           final Notification levelNotif,
                                            final NotificationRepository notifRepo) {
         final AcademicStatus previousStanding = student.getAcademicStatus();
         if (!isDatabaseBacked()) {
@@ -429,6 +430,9 @@ public class StudentRepository extends JdbcRepository<Student> {
             notifRepo.add(gradeNotif);
             if (standingNotif != null) {
                 notifRepo.add(standingNotif);
+            }
+            if (levelNotif != null) {
+                notifRepo.add(levelNotif);
             }
             return;
         }
@@ -454,6 +458,7 @@ public class StudentRepository extends JdbcRepository<Student> {
                 }
                 notifRepo.insertRow(conn, gradeNotif);
                 notifRepo.insertRow(conn, standingNotif);
+                notifRepo.insertRow(conn, levelNotif);
             }
         });
 
@@ -467,6 +472,7 @@ public class StudentRepository extends JdbcRepository<Student> {
         }
         notifRepo.recordInCache(gradeNotif);
         notifRepo.recordInCache(standingNotif);
+        notifRepo.recordInCache(levelNotif);
     }
 
     private static ArrayList<Enrollment> removePriorRejected(Student student, CourseSection section) {

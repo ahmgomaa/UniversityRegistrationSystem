@@ -79,6 +79,30 @@ public class Course implements Serializable, Comparable<Course> {
         return department;
     }
 
+    public int getCourseLevel() {
+        int i = 0;
+        int len = courseCode.length();
+        while (i < len && !Character.isDigit(courseCode.charAt(i))) {
+            i++;
+        }
+        if (i >= len) {
+            return 1;
+        }
+        int start = i;
+        while (i < len && Character.isDigit(courseCode.charAt(i))) {
+            i++;
+        }
+        int digits = i - start;
+        if (digits < 3) {
+            return 1;
+        }
+        char firstDigit = courseCode.charAt(start);
+        if (firstDigit >= '1' && firstDigit <= '9') {
+            return firstDigit - '0';
+        }
+        return 1;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -108,6 +132,7 @@ public class Course implements Serializable, Comparable<Course> {
     public String toString() {
         return courseCode + " - " + courseName
                 + " | " + creditHours + " credit hours"
+                + " | Level " + getCourseLevel()
                 + " | Dept: " + department.getCode();
     }
 }

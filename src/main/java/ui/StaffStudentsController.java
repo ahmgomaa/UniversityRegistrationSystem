@@ -70,8 +70,8 @@ public class StaffStudentsController {
         UiKit.clearStatus(statusLabel);
 
         studentsList.setColumns(
-                new String[] {"STUDENT", "ID", "STATUS", "CGPA", "PROGRAM", "ADVISOR"},
-                new double[] {3, 2, 2.5, 1.5, 4, 3});
+                new String[] {"STUDENT", "ID", "LVL", "STATUS", "CGPA", "PROGRAM", "ADVISOR"},
+                new double[] {2.8, 1.8, 1.0, 2.2, 1.3, 3.6, 2.8});
 
         try {
             loadedStudents = new ArrayList<Student>(context.getStudents().findAll());
@@ -125,6 +125,7 @@ public class StaffStudentsController {
                     ? "None" : student.getAdvisor().getName();
             studentsList.addRow(new String[] {student.getName(),
                     String.valueOf(student.getUserId()),
+                    "L" + student.getLevel(),
                     student.getAcademicStatus().name(),
                     UiKit.formatGpa(student.getAcademicRecord().calculateCGPA()),
                     student.getProgram().getName(), advisor});
@@ -151,6 +152,8 @@ public class StaffStudentsController {
         }
         return student.getName().toLowerCase(Locale.ROOT).contains(filter)
                 || String.valueOf(student.getUserId()).contains(filter)
+                || ("l" + student.getLevel()).equals(filter)
+                || ("level " + student.getLevel()).contains(filter)
                 || student.getProgram().getName().toLowerCase(Locale.ROOT).contains(filter);
     }
 
@@ -168,6 +171,7 @@ public class StaffStudentsController {
         String advisor = student.getAdvisor() == null
                 ? "No advisor" : student.getAdvisor().getName();
         return student.getName() + " (" + student.getUserId() + ")"
+                + "  |  Level " + student.getLevel() + "/" + student.getProgram().getNumberOfLevels()
                 + "  |  " + student.getAcademicStatus()
                 + "  |  CGPA " + UiKit.formatGpa(
                         student.getAcademicRecord().calculateCGPA())
