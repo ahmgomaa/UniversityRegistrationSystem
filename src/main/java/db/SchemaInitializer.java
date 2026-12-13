@@ -31,6 +31,17 @@ public class SchemaInitializer {
             "notifications"
     };
 
+    // Changes made to schema.sql after the database was first created.
+    // Each line is tried on every start; MySQL refuses the ones already done and that is ignored.
+    private static final String[] SCHEMA_REPAIRS = {
+            "ALTER TABLE enrollments ADD COLUMN reviewed_by VARCHAR(20) NULL AFTER withdrawn_on",
+            "ALTER TABLE enrollments ADD COLUMN reviewed_at DATETIME NULL AFTER reviewed_by",
+            "ALTER TABLE enrollments ADD INDEX idx_enrollments_section_status (section_id, status)",
+            "ALTER TABLE enrollments ADD INDEX idx_enrollments_user_status (user_id, status)",
+            "ALTER TABLE notifications ADD INDEX idx_notifications_recipient_sent (recipient_id, sent_at)",
+            "ALTER TABLE enrollments DROP INDEX user_id"
+    };
+
     public static void ensureSchema(Connection connection) throws SQLException, IOException {
         boolean completeSchema = allTablesExist(connection);
         if (!completeSchema) {
@@ -38,10 +49,27 @@ public class SchemaInitializer {
             executeScript(connection, "/schema.sql");
         }
 
+        repairSchema(connection);
+
         if (isFreshEmptyDatabase(connection)) {
             System.out.println("Users table is empty - applying demo_data.sql...");
             executeScript(connection, "/demo_data.sql");
             System.out.println("Demo seed data loaded.");
+        }
+    }
+
+    private static void repairSchema(Connection connection) {
+        for (String sql : SCHEMA_REPAIRS) {
+            try (Statement statement = connection.createStatement()) {
+                statement.executeUpdate(sql);
+                System.out.println("Schema repair: " + sql);
+            } catch (SQLException ex) {
+                int code = ex.getErrorCode();
+                boolean alreadyDone = code == 1060 || code == 1061 || code == 1091;
+                if (!alreadyDone) {
+                    System.out.println("Schema warning: " + sql + " (" + ex.getMessage() + ")");
+                }
+            }
         }
     }
 
